@@ -1,0 +1,13 @@
+# Core (installed and used)
+docling==2.156.0
+docling-core==2.109.0
+numpy==2.4.6
+pillow==12.2.0
+pypdf==7.2.0
+
+# Tests
+pytest==9.2.0
+
+# Optional: only needed for image/scanned regions (convert.py imports it lazily). Not installed yet.
+# paddlepaddle
+# paddleocr[doc-parser]
