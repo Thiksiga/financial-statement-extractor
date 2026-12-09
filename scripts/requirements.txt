@@ -5,6 +5,14 @@ numpy==2.4.6
 pillow==12.2.0
 pypdf==7.2.0
 
+# AI classifier (D3) - Hugging Face Transformers backend, CPU or GPU
+pydantic==2.13.4
+httpx==0.29.0
+transformers==5.26.0
+accelerate==1.16.0
+lm-format-enforcer==0.11.3
+# torch is already pinned by the docling install; use the CUDA build for GPU inference
+
 # Tests
 pytest==9.2.0
 
