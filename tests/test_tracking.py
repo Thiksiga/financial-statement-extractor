@@ -1,4 +1,4 @@
-"""Tests for MLflow tracking (services/tracking.py and its wiring into the service).
+"""Tests for MLflow tracking (src/fsx/service/tracking.py and its wiring into the service).
 
 Sections
   1. Fake MLflow client - records every call so the tests can read back what would be logged

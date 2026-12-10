@@ -68,12 +68,13 @@ def main() -> int:
     ap.add_argument("--unresolved", choices=["add", "flag"], default="add",
                     help="leftover note line whose owner line is not in the statement: add it to its own template "
                          "(assignment's Figure 1) or flag it and leave it (design's LEFTOVER_UNRESOLVED)")
+    ap.add_argument("--workers", type=int, default=1, help="classifier requests in flight at once (server/hf assigners)")
     ap.add_argument("--markdown", action="store_true", help="print only the markdown table")
     ap.add_argument("--bundle", type=Path, help="write the run bundle (ledger, checks, final values...) to this folder")
     args = ap.parse_args()
 
     filing = load(args.input)
-    result = run_filing(filing, build_assigner(args, filing), EngineConfig(unresolved_leftover=args.unresolved))
+    result = run_filing(filing, build_assigner(args, filing), EngineConfig(unresolved_leftover=args.unresolved, workers=args.workers))
     if args.markdown:
         print(render_table(result, args.mode))
     else:

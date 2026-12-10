@@ -1,7 +1,7 @@
 # Core: everything needed to run the calculation engine, the classifier client and service, the web app and the
 # tests (the tests that need a live model or Docling are skipped without them). No PDF reader, no PyTorch, no MLflow.
 #
-#   pip install -r scripts/requirements-core.txt
+#   pip install -r requirements-core.txt
 #
 # Versions are the ones the project was developed and tested with (Python 3.14, Windows 11).
 
@@ -12,7 +12,7 @@ pydantic-settings==2.16.4
 # HTTP: the client to the model server, the load generator, and the service's test client
 httpx==0.29.0
 
-# Classifier service (services/classifier_api.py)
+# Classifier service (src/fsx/service/api.py)
 fastapi==0.166.0
 uvicorn[standard]==0.56.0
 
@@ -23,3 +23,6 @@ pandas==3.1.2
 
 # Tests
 pytest==9.2.0
+
+# This repository itself, as the editable package `fsx` (no dependencies of its own beyond the lines above)
+-e .

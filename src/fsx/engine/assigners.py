@@ -2,7 +2,7 @@
 
 The engine accepts any callable `LineContext -> Assignment`. Three are provided:
 
-  TemplateClassifier(...).classify   the real AI node (utilities/classifier.py): embedding shortlist + Qwen
+  TemplateClassifier(...).classify   the real AI node (src/fsx/classifier/): embedding shortlist + Qwen
   ReferenceAssigner(filing)          the labelled templates written in the input (the assignment's worked
                                      example); makes the arithmetic reproducible without any model
   MappingAssigner({...})             a plain label -> template dictionary, for tests

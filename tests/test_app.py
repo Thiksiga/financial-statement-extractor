@@ -1,4 +1,4 @@
-"""Tests for the web app (app/) and the modules behind it (engine/db.py, engine/evaluation.py).
+"""Tests for the web app (src/fsx/app/) and the modules behind it (src/fsx/engine/db.py, src/fsx/engine/evaluation.py).
 
 Sections
   1. Database loader     - the engine reads the sample database directly
@@ -381,3 +381,36 @@ def test_the_saved_evaluation_is_shown_when_no_ai_run_was_made(app):
     s = saved["classification"]["lines_with_a_gold_template"]
     assert m["Raw model answers correct"] == f"{s['correct']} / {s['n']}" == "37 / 54"
     assert m["After the sign guard"] == "43 / 54"
+
+
+# =========================================================================== legacy sample schema
+def test_the_original_sample_schema_loads_with_defaults(tmp_path):
+    """samples.db (no bold / scale / industry / gold_template columns) loads through the same loader."""
+    import sqlite3
+    db = tmp_path / "samples.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE statement (statement_id INTEGER PRIMARY KEY, source_file TEXT, entity TEXT, statement_name TEXT,
+                            period_end TEXT, currency TEXT, rounding TEXT);
+    CREATE TABLE statement_year (statement_id INTEGER, year INTEGER);
+    CREATE TABLE statement_line (line_id INTEGER PRIMARY KEY, statement_id INTEGER, line_no INTEGER, label TEXT,
+                                 notes_raw TEXT, template_id TEXT);
+    CREATE TABLE statement_line_value (line_id INTEGER, year INTEGER, raw_text TEXT, value INTEGER);
+    CREATE TABLE note_line (note_line_id INTEGER PRIMARY KEY, statement_id INTEGER, note_no TEXT, note_title TEXT,
+                            label TEXT, template_id TEXT);
+    CREATE TABLE note_line_value (note_line_id INTEGER, year INTEGER, raw_text TEXT, value INTEGER);
+    INSERT INTO statement VALUES (1, 'f.pdf', 'Acme', 'P&L', '31 December 2024', 'AUD', 'No rounding');
+    INSERT INTO statement_year VALUES (1, 2024), (1, 2023);
+    INSERT INTO statement_line VALUES (1, 1, 1, 'Revenue', '3', 'PL_1');
+    INSERT INTO statement_line_value VALUES (1, 2024, '100', 100), (1, 2023, '90', 90);
+    INSERT INTO note_line VALUES (1, 1, '3', 'Revenue', 'Sale of goods', 'PL_1');
+    INSERT INTO note_line_value VALUES (1, 2024, '100', 100), (1, 2023, '90', 90);
+    """)
+    con.commit(); con.close()
+    assert has_filing_schema(db)
+    f = load_filing(db)
+    assert f.entity == "Acme" and f.years == [2024, 2023]
+    assert f.statement_lines[0].reference_template == "PL_1" and f.statement_lines[0].bold is False
+    assert f.note_lines[0].reference_template == "PL_1" and f.note_lines[0].section is None
+    r = run_filing(f, ReferenceAssigner(f))
+    assert r.value("PL_1", 2024).total == 100

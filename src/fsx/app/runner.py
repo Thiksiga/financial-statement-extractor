@@ -1,7 +1,9 @@
 """Running a filing for the web app: the gold pass, and the AI pass with a live feed of every classification."""
 from __future__ import annotations
 
+import dataclasses
 import os
+import queue
 import subprocess
 import time
 from pathlib import Path
@@ -23,23 +25,40 @@ def run_gold(filing: FilingInput, config: Optional[EngineConfig] = None) -> RunR
 
 def run_ai(filing: FilingInput, classifier: TemplateClassifier, config: Optional[EngineConfig] = None,
            on_line: Optional[Callable[[dict], None]] = None) -> tuple[RunResult, list[dict]]:
-    """Templates from the AI classifier. `on_line` is called after every classification so a page can show them
-    as they arrive; the same rows are returned at the end."""
+    """Templates from the AI classifier. `on_line` is called as classifications arrive so a page can show them
+    live; the same rows are returned at the end.
+
+    With `config.workers` > 1 the classifier is called from several threads. Those threads only put a row on a
+    queue; the rows are numbered and handed to `on_line` on the calling thread (a Streamlit page may only be
+    updated from there), in the order the answers came back.
+    """
     rows: list[dict] = []
+    arrived: queue.SimpleQueue = queue.SimpleQueue()
 
     def assign(ctx: LineContext):
         t0 = time.perf_counter()
         a = classifier.classify(ctx)
-        row = {"#": len(rows) + 1, "where": ctx.note_title or "income statement", "line": ctx.label,
-               "parent": ctx.parent_label or "", "template": a.template_id, "method": a.method.value,
-               "confidence": round(a.confidence, 2), "seconds": round(time.perf_counter() - t0, 1),
-               "reason": a.reason}
-        rows.append(row)
-        if on_line:
-            on_line(row)
+        arrived.put({"where": ctx.note_title or "income statement", "line": ctx.label,
+                     "parent": ctx.parent_label or "", "template": a.template_id, "method": a.method.value,
+                     "confidence": round(a.confidence, 2), "seconds": round(time.perf_counter() - t0, 1),
+                     "reason": a.reason})
         return a
 
-    return run_filing(filing, assign, config or EngineConfig()), rows
+    def drain() -> None:
+        while True:
+            try:
+                row = arrived.get_nowait()
+            except queue.Empty:
+                return
+            row = {"#": len(rows) + 1, **row}
+            rows.append(row)
+            if on_line:
+                on_line(row)
+
+    cfg = dataclasses.replace(config or EngineConfig(), progress=drain)
+    result = run_filing(filing, assign, cfg)
+    drain()
+    return result, rows
 
 
 def make_classifier(url: str, model: str, quick_accept: bool = True,

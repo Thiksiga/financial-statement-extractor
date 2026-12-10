@@ -1,6 +1,6 @@
 """Create db/templates.db: the PL_1..PL_8 and BS_1..BS_8 Template ID catalogue from the case study.
 
-The classifier (utilities/classifier.py), the web app and the evaluation read the catalogue from this file.
+The classifier (src/fsx/classifier/), the web app and the evaluation read the catalogue from this file.
 `scripts/build_sample_db.py` also writes it, but only by reading the case-study PDF through Docling; this script
 needs nothing but the standard library, so a fresh checkout can be set up in one second.
 

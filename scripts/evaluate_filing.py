@@ -10,13 +10,14 @@ and reports, as JSON (and a short text summary):
   * timing and the number of model calls
 
 Usage
-  python scripts/evaluate_filing.py examples/ausnet.json --llm-url http://127.0.0.1:8080/v1 --model qwen-bf16 --out F:/tmp/ausnet_eval.json
+  python scripts/evaluate_filing.py examples/ausnet.json --llm-url http://127.0.0.1:8080/v1 --model qwen-bf16 --out results/ausnet_eval.json
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -37,12 +38,14 @@ class Counting:
 
     def __init__(self, fn) -> None:
         self.fn, self.calls, self.seconds = fn, 0, 0.0
+        self._lock = threading.Lock()
 
     def __call__(self, ctx):
         t = time.perf_counter()
         a = self.fn(ctx)
-        self.calls += 1
-        self.seconds += time.perf_counter() - t
+        with self._lock:                                  # called from several threads with --workers > 1
+            self.calls += 1
+            self.seconds += time.perf_counter() - t
         return a
 
 
@@ -68,6 +71,7 @@ def main() -> int:
     ap.add_argument("--model", default="qwen-bf16")
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--no-quick-accept", action="store_true")
+    ap.add_argument("--workers", type=int, default=1, help="classifier requests in flight at once (use <= server slots)")
     ap.add_argument("--templates-db", type=Path, default=TEMPLATES_DB)
     ap.add_argument("--out", type=Path, help="write the full evaluation as JSON")
     args = ap.parse_args()
@@ -81,7 +85,7 @@ def main() -> int:
     clf = TemplateClassifier(load_templates("PL", args.templates_db), llm, use_quick_accept=not args.no_quick_accept)
     counted = Counting(clf.classify)
     t0 = time.perf_counter()
-    ai = run_filing(filing, counted, EngineConfig())
+    ai = run_filing(filing, counted, EngineConfig(workers=args.workers))
     wall = time.perf_counter() - t0
 
     # ---- classification accuracy against the gold labels, and the table differences (shared with the web app)
@@ -94,7 +98,7 @@ def main() -> int:
         "classification": {**{k: scores[k] for k in ("all_lines", "lines_with_a_gold_template", "statement_lines",
                                                      "note_lines", "by_method", "wrong", "confusion",
                                                      "lines_without_a_gold_template")}, "all": rows},
-        "classifier": {"calls_to_classify": counted.calls, "model_calls": clf.llm_calls,
+        "classifier": {"workers": args.workers, "calls_to_classify": counted.calls, "model_calls": clf.llm_calls,
                        "seconds_in_classifier": round(counted.seconds, 1), "wall_seconds_ai_run": round(wall, 1),
                        "cache": clf.cache.stats() if hasattr(clf.cache, "stats") else None},
         "gold": summarise(gold), "ai": summarise(ai),

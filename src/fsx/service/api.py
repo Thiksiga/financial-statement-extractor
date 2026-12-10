@@ -74,7 +74,7 @@ class Settings(BaseSettings):
     max_queue: int = Field(32, ge=1)                  # in-flight requests per API process before 503
     cache_max_entries: int = Field(10_000, ge=1)      # answer cache size (least recently used evicted)
     cache_ttl_s: float = Field(0.0, ge=0)             # answer cache expiry in seconds; 0 = never expire
-    # MLflow tracking (services/tracking.py). Off unless a tracking URI is set.
+    # MLflow tracking (src/fsx/service/tracking.py). Off unless a tracking URI is set.
     mlflow_tracking_uri: Optional[str] = None         # e.g. sqlite:///mlflow.db or http://host:5000
     mlflow_experiment: str = "template-classifier"
     mlflow_run_name: Optional[str] = None

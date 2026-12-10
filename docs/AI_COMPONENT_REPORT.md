@@ -225,11 +225,11 @@ Notes:
 
 ## 4. Serving: load the model once, answer requests as they arrive
 
-`services/classifier_api.py` wraps the classifier in a FastAPI service so the model is loaded **once per process at startup**, not per request and not per script run.
+`src/fsx/service/api.py` wraps the classifier in a FastAPI service so the model is loaded **once per process at startup**, not per request and not per script run.
 
 ```powershell
 $env:HF_HOME="F:/hf_cache"; $env:HF_HUB_OFFLINE="1"; $env:CLASSIFIER_CACHE_DIR="F:/hf_cache"
-uvicorn services.classifier_api:app --host 0.0.0.0 --port 8000
+uvicorn fsx.service.api:app --host 0.0.0.0 --port 8000
 ```
 
 | Aspect | Behaviour |
@@ -272,7 +272,7 @@ llama.cpp's `llama-server` holds the model and the classifier service calls it o
 2. Convert the Hugging Face weights to GGUF with llama.cpp's `convert_hf_to_gguf.py` (sparse checkout of the b13101 tag; needs `pip install sentencepiece`): 3.1 GB f16 file, under a minute.
 3. Quantise with `llama-quantize.exe ... Q4_K_M`: **935 MiB**, 17 s.
 4. `scripts/run_llama_server.ps1 -Parallel 4 -Threads 8` starts the server with 4 slots of 1024 tokens each.
-5. `CLASSIFIER_BACKEND=server CLASSIFIER_LLM_URL=http://127.0.0.1:8080/v1 uvicorn services.classifier_api:app --port 8000`.
+5. `CLASSIFIER_BACKEND=server CLASSIFIER_LLM_URL=http://127.0.0.1:8080/v1 uvicorn fsx.service.api:app --port 8000`.
 
 **Measured, same machine, same base model (Qwen2.5-1.5B-Instruct), CPU only**
 
@@ -442,9 +442,9 @@ Test method note: an early attempt to run a second load generator with a Windows
 
 **Defaults now set:** 8 model slots (`scripts/run_llama_server.ps1`, `-Parallel 8`, 1024 tokens of context each) and a queue limit of 32 (`CLASSIFIER_MAX_QUEUE`, per API process). One API worker. Edge shedding (nginx) is not configured yet; nginx 1.28.0 is unpacked at `F:\nginx` and unused. A `.env.example` lists every setting.
 
-**Answer cache** (`LRUCache` in `utilities/classifier.py`): holds every answer the model or the shortlist produced, keyed by the normalised text, the full context, company, industry, model, adapter, catalogue and embedder version, so a changed model or catalogue never reuses old answers. Bounded (`CLASSIFIER_CACHE_MAX_ENTRIES`, default 10,000, least recently used evicted), optional expiry (`CLASSIFIER_CACHE_TTL_S`, default 0 = none), thread-safe, shared by the PL and BS classifiers, with hit, miss and eviction counts. It is **per process**: API workers and replicas do not share it, so a shared store (the PostgreSQL cache in the design, or Redis) is still needed for that. Answers from a model failure are never cached.
+**Answer cache** (`LRUCache` in `src/fsx/classifier/`): holds every answer the model or the shortlist produced, keyed by the normalised text, the full context, company, industry, model, adapter, catalogue and embedder version, so a changed model or catalogue never reuses old answers. Bounded (`CLASSIFIER_CACHE_MAX_ENTRIES`, default 10,000, least recently used evicted), optional expiry (`CLASSIFIER_CACHE_TTL_S`, default 0 = none), thread-safe, shared by the PL and BS classifiers, with hit, miss and eviction counts. It is **per process**: API workers and replicas do not share it, so a shared store (the PostgreSQL cache in the design, or Redis) is still needed for that. Answers from a model failure are never cached.
 
-**Request tracking** (`services/metrics.py`): `GET /v1/stats` (JSON) and `GET /metrics` (Prometheus text) report requests by path and status, requests admitted and rejected with the reason, how every answer was produced, in-flight now and peak, latency percentiles and histogram, and the cache counters. A rejection is also logged at WARNING with its request ID. Counters are per process.
+**Request tracking** (`src/fsx/service/metrics.py`): `GET /v1/stats` (JSON) and `GET /metrics` (Prometheus text) report requests by path and status, requests admitted and rejected with the reason, how every answer was produced, in-flight now and peak, latency percentiles and histogram, and the cache counters. A rejection is also logged at WARNING with its request ID. Counters are per process.
 
 **Live run on the real model** (bf16, original precision; llama.cpp 8 slots; queue limit 32; one API worker; cache on):
 
@@ -475,7 +475,7 @@ How to read it: **65 % of the answers needed no model call**, and the cache alon
 
 ### 4.4 MLflow tracking
 
-`services/tracking.py` logs the classification component to MLflow. It is off by default and switched on with `CLASSIFIER_MLFLOW_TRACKING_URI` (for example `sqlite:///mlflow.db`, or `http://host:5000` for a tracking server). View it with `.\scripts\run_mlflow_ui.ps1`, then open the experiment `template-classifier`. One MLflow run is created per API process.
+`src/fsx/service/tracking.py` logs the classification component to MLflow. It is off by default and switched on with `CLASSIFIER_MLFLOW_TRACKING_URI` (for example `sqlite:///mlflow.db`, or `http://host:5000` for a tracking server). View it with `.\scripts\run_mlflow_ui.ps1`, then open the experiment `template-classifier`. One MLflow run is created per API process.
 
 **What is logged**
 
@@ -609,7 +609,7 @@ python scripts/classify.py --backend hf --cache-dir F:/hf_cache
 $env:CLASSIFIER_BACKEND="server"
 $env:CLASSIFIER_LLM_URL="http://127.0.0.1:8080/v1"
 $env:CLASSIFIER_MODEL="qwen2.5-1.5b-instruct-bf16"
-uvicorn services.classifier_api:app --port 8000
+uvicorn fsx.service.api:app --port 8000
 ```
 
 Then open http://127.0.0.1:8000/docs, or:
@@ -638,7 +638,7 @@ Track to MLflow (add before starting the API in terminal 2, then watch it in the
 ```powershell
 $env:CLASSIFIER_MLFLOW_TRACKING_URI="sqlite:///mlflow.db"
 $env:CLASSIFIER_API_WORKERS="1"                      # informational: logged as a parameter
-uvicorn services.classifier_api:app --port 8000       # stop with Ctrl+C so the run is closed cleanly
+uvicorn fsx.service.api:app --port 8000       # stop with Ctrl+C so the run is closed cleanly
 .\scripts\run_mlflow_ui.ps1                           # in another terminal; open http://127.0.0.1:5000
 ```
 
@@ -652,14 +652,14 @@ Output from the LLM is deterministic (greedy decoding), but exact results can va
 
 | Path | Purpose |
 |---|---|
-| `utilities/classifier.py` | The D3 classifier, models, embedder and inference clients |
+| `src/fsx/classifier/` | The D3 classifier, models, embedder and inference clients |
 | `tests/test_classifier.py` | Offline, real-model (`CLASSIFIER_HF=1`) and server (`CLASSIFIER_LLM_URL`) tests |
-| `services/classifier_api.py` | FastAPI service: model loaded once at startup, probes, classify/batch/approve endpoints |
+| `src/fsx/service/api.py` | FastAPI service: model loaded once at startup, probes, classify/batch/approve endpoints |
 | `tests/test_classifier_api.py` | Service tests (load once, probes, concurrency, back-pressure) |
-| `services/tracking.py` | MLflow tracking: per-request rows, per-request and per-flush metrics, model-slot usage, run parameters; background thread, never blocks requests |
+| `src/fsx/service/tracking.py` | MLflow tracking: per-request rows, per-request and per-flush metrics, model-slot usage, run parameters; background thread, never blocks requests |
 | `tests/test_tracking.py` | Tracking tests (fake MLflow client, service wiring, safety, one real MLflow store) |
 | `scripts/run_mlflow_ui.ps1` | Opens the MLflow UI on the tracking store |
-| `services/metrics.py` | Request, rejection, answer-method, latency and cache counters; Prometheus text and JSON |
+| `src/fsx/service/metrics.py` | Request, rejection, answer-method, latency and cache counters; Prometheus text and JSON |
 | `.env.example` | Every service setting with the defaults used here (queue limit 32, cache size) |
 | `scripts/loadtest.py` | Load generator: burst, mixed, quick-only and duplicate traffic; latency percentiles and throughput |
 | `scripts/run_llama_server.ps1` | Starts llama.cpp `llama-server` (parallel slots, threads, context per slot) |

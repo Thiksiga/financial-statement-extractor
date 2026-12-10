@@ -1,4 +1,4 @@
-"""Tests for the classifier HTTP service (services/classifier_api.py).
+"""Tests for the classifier HTTP service (src/fsx/service/api.py).
 
 Sections
   1. Fixtures      - FakeHF: the real HFTransformersClient with only the heavy parts replaced, so

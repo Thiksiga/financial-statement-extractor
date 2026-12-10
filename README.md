@@ -36,10 +36,11 @@ nothing has been tried on Linux or macOS.
 git clone https://github.com/Thiksiga/financial-statement-extractor
 cd financial-statement-extractor
 
-# 1. Install. Core: the calculation, the classifier client and service, the web app and the tests
-pip install -r scripts/requirements-core.txt
+# 1. Install (also installs this repository as the editable package `fsx`; run it from the repository root).
+#    Core: the calculation, the classifier client and service, the web app and the tests
+pip install -r requirements-core.txt
 #    Or everything (adds the PDF reader Docling, PyTorch + Transformers for the in-process model, MLflow):
-pip install -r scripts/requirements.txt
+pip install -r requirements.txt
 
 # 2. Build the two databases (the db/ folder is generated, not committed)
 python scripts/build_templates_db.py     # the 16 Template IDs (PL_1..8, BS_1..8)
@@ -50,7 +51,7 @@ python scripts/run_pl.py figure1         # the assignment's Figure 1: PL table w
 python scripts/run_pl.py ausnet          # AusNet Pty Ltd, read from db/ausnet.db's export
 
 # 4. Open the web app
-streamlit run app/streamlit_app.py --server.address 127.0.0.1      # http://127.0.0.1:8501
+fsx-app      # http://127.0.0.1:8501
 
 # 5. Run the tests (the optional ones that need a live model are skipped)
 python -m pytest tests -q --ignore=tests/test_convert.py            # full install: 317 passed, 14 skipped
@@ -75,23 +76,23 @@ flowchart LR
     PDF["Annual report PDF"] --> EXT["Extraction<br/>Docling (text layer) + PaddleOCR (images)<br/>scripts/convert.py"]
     EXT --> LINES[("Statement lines + note lines<br/>SQLite db/ or JSON<br/>(built by hand for the samples)")]
     LINES --> ENG["Calculation engine<br/>engine/ (pure Python, Decimal)"]
-    ENG <-->|"which template is this line?"| AI["AI classifier (D3)<br/>utilities/classifier.py"]
+    ENG <-->|"which template is this line?"| AI["AI classifier (D3)<br/>src/fsx/classifier/"]
     AI --> LLM["llama.cpp server<br/>Qwen2.5-1.5B-Instruct (bf16)"]
     ENG --> OUT["Final PL table<br/>expressions · ledger · checks · status"]
     OUT --> UI["Streamlit web app<br/>app/"]
-    API["FastAPI service<br/>services/classifier_api.py"] --> AI
+    API["FastAPI service<br/>src/fsx/service/api.py"] --> AI
     API --> MLF["MLflow tracking"]
 ```
 
 | Stage | What it does | Where | State |
 |---|---|---|---|
-| Extraction | PDF to tables: Docling reads the text layer, PaddleOCR only image regions | `scripts/convert.py`, `utilities/` | works on text-layer PDFs; **line building (D0) from those tables is not implemented** |
+| Extraction | PDF to tables: Docling reads the text layer, PaddleOCR only image regions | `scripts/convert.py`, `src/fsx/pdf/` | works on text-layer PDFs; **line building (D0) from those tables is not implemented** |
 | Sample data | The AusNet report was read by hand from page images (its text layer is unusable) into a database | `scripts/build_ausnet_db.py` | done, 34 cross-foot checks pass |
-| AI classifier | Assigns a Template ID to a line using the line, its note, its parent line and sign | `utilities/classifier.py` | done, served by the API |
-| Calculation engine | Subtotals, note linking, moves, sign guard, ledger, checks, final table | `engine/` | done |
-| Service | The classifier over HTTP: cache, load shedding, metrics | `services/` | done |
-| Tracking | Every request and its result into MLflow | `services/tracking.py` | done |
-| Web app | Browse, run, replay the movements | `app/` | done |
+| AI classifier | Assigns a Template ID to a line using the line, its note, its parent line and sign | `src/fsx/classifier/` | done, served by the API |
+| Calculation engine | Subtotals, note linking, moves, sign guard, ledger, checks, final table | `src/fsx/engine/` | done |
+| Service | The classifier over HTTP: cache, load shedding, metrics | `src/fsx/service/` | done |
+| Tracking | Every request and its result into MLflow | `src/fsx/service/tracking.py` | done |
+| Web app | Browse, run, replay the movements | `src/fsx/app/` | done |
 | `scripts/pipeline.py` | intended end-to-end driver | | **empty stub** |
 
 ### The calculation, in one paragraph
@@ -126,7 +127,7 @@ Details and rules: [`docs/CALCULATION_ENGINE.md`](docs/CALCULATION_ENGINE.md).
 
 ```mermaid
 flowchart LR
-    C["Client"] -->|"POST /v1/classify"| F["FastAPI<br/>services/classifier_api.py"]
+    C["Client"] -->|"POST /v1/classify"| F["FastAPI<br/>src/fsx/service/api.py"]
     F --> Q{"in flight<br/>> 32?"}
     Q -->|yes| R["503 + Retry-After (0.15 s)"]
     Q -->|no| K["answer cache (LRU)<br/>+ single-flight"]
@@ -150,9 +151,9 @@ flowchart LR
 | Schemas | **Pydantic v2** | line context, model answer, filing input, service settings |
 | Service | **FastAPI** + **uvicorn** | probes, bounded queue (503), LRU cache, single-flight, Prometheus text |
 | Tracking | **MLflow** | per-request rows, metrics, model-slot use; background thread, never blocks a request |
-| Calculation | plain Python (`engine/`) | ledger, checks, replay; no dependency beyond Pydantic |
+| Calculation | plain Python (`src/fsx/engine/`) | ledger, checks, replay; no dependency beyond Pydantic |
 | Storage | **SQLite** | `db/*.db`, generated by scripts |
-| Web app | **Streamlit** + **Plotly** + pandas | `app/` |
+| Web app | **Streamlit** + **Plotly** + pandas | `src/fsx/app/` |
 | Tests | **pytest**, Streamlit's headless `AppTest` | 317 passed, 14 skipped |
 | Load testing | `httpx` async generator | `scripts/loadtest.py` |
 
@@ -226,7 +227,7 @@ throughput levels off near 20 (4 slots) to 33 (8 slots) lines per minute.
 
 ```powershell
 $env:CLASSIFIER_BACKEND="server"; $env:CLASSIFIER_LLM_URL="http://127.0.0.1:8080/v1"
-uvicorn services.classifier_api:app --port 8000          # interactive docs: http://127.0.0.1:8000/docs
+uvicorn fsx.service.api:app --port 8000          # interactive docs: http://127.0.0.1:8000/docs
 ```
 
 ```powershell
@@ -253,7 +254,7 @@ variables (`CLASSIFIER_*`, template in `.env.example`). Counters and the cache a
 
 ```powershell
 $env:CLASSIFIER_MLFLOW_TRACKING_URI="sqlite:///mlflow.db"        # before starting the service
-uvicorn services.classifier_api:app --port 8000                  # stop with Ctrl+C so the run is closed cleanly
+uvicorn fsx.service.api:app --port 8000                  # stop with Ctrl+C so the run is closed cleanly
 .\scripts\run_mlflow_ui.ps1                                      # then open http://127.0.0.1:5000
 ```
 
@@ -275,14 +276,14 @@ python scripts/run_pl.py ausnet --assigner server --llm-url http://127.0.0.1:808
 ### 5.5 Evaluate the AI on a filing, and load-test the service
 
 ```powershell
-python scripts/evaluate_filing.py examples/ausnet.json --llm-url http://127.0.0.1:8080/v1 --model qwen-bf16 --out ausnet_eval.json
+python scripts/evaluate_filing.py examples/ausnet.json --llm-url http://127.0.0.1:8080/v1 --model qwen-bf16 --out results/ausnet_eval.json
 python scripts/loadtest.py --requests 40 --concurrency 16 --mix mixed:0.7      # needs the service on :8000
 ```
 
 ### 5.6 PDF to tables (Docling)
 
 ```powershell
-python scripts/load_pdf.py report.pdf          # validates the PDF; reports pages with and without a text layer
+python src/fsx/pdf/load_pdf.py report.pdf          # validates the PDF; reports pages with and without a text layer
 python scripts/convert.py report.pdf -o out/   # writes out/<name>.stage2.json (needs Docling)
 ```
 
@@ -293,7 +294,7 @@ Some PDFs, like the AusNet one, have fonts with no character map, so every extra
 ## 6. The web app and how to read it
 
 ```powershell
-streamlit run app/streamlit_app.py --server.address 127.0.0.1      # open http://127.0.0.1:8501
+fsx-app      # open http://127.0.0.1:8501
 ```
 
 `--server.address 127.0.0.1` keeps it on your machine (Streamlit otherwise listens on every network interface,
@@ -414,7 +415,7 @@ More: [`docs/WEB_APP.md`](docs/WEB_APP.md).
 | `db/samples.db` | the case study's worked example (older schema) | `scripts/build_sample_db.py` (needs Docling output) |
 | `examples/ausnet.json` | the AusNet filing in the engine's input format (read back from the database) | `build_ausnet_db.py` |
 | `examples/figure1.json`, `examples/yhi_full.json` | the assignment's Figure 1; the design document's section 14 report (reconstructed to match its totals) | committed |
-| `examples/ausnet_eval.json` | the saved AI-vs-gold evaluation shown in tab 6 | `scripts/evaluate_filing.py` |
+| `results/ausnet_eval.json` | the saved AI-vs-gold evaluation shown in tab 6 | `scripts/evaluate_filing.py` |
 
 The gold labels and the hand transcription are mine and have not been reviewed by anyone else.
 
@@ -449,8 +450,8 @@ in process, 8 tests plus 1 service test) and `CLASSIFIER_LLM_URL=http://127.0.0.
 
 | What | Address | Started by |
 |---|---|---|
-| Web app (Streamlit) | <http://127.0.0.1:8501> | `streamlit run app/streamlit_app.py --server.address 127.0.0.1` |
-| Classifier API (FastAPI) and its docs | <http://127.0.0.1:8000> and <http://127.0.0.1:8000/docs> | `uvicorn services.classifier_api:app --port 8000` |
+| Web app (Streamlit) | <http://127.0.0.1:8501> | `fsx-app` |
+| Classifier API (FastAPI) and its docs | <http://127.0.0.1:8000> and <http://127.0.0.1:8000/docs> | `uvicorn fsx.service.api:app --port 8000` |
 | Model server (llama.cpp) | <http://127.0.0.1:8080> (`/health`, OpenAI-style `/v1`) | `.\scripts\run_llama_server.ps1` |
 | MLflow UI | <http://127.0.0.1:5000> | `.\scripts\run_mlflow_ui.ps1` |
 
@@ -459,14 +460,24 @@ in process, 8 tests plus 1 service test) and `CLASSIFIER_LLM_URL=http://127.0.0.
 ## 10. Repository layout
 
 ```
-app/          web app: streamlit_app.py (page) · viz.py (tables and figures) · runner.py (running a filing, live feed)
-engine/       calculation: pipeline.py (master flow) · subtotals.py · notes.py · redistribute.py · ledger.py ·
-              checks.py · render.py · bundle.py · db.py (load from SQLite) · evaluation.py (AI vs gold) · models.py
-services/     classifier_api.py (FastAPI) · metrics.py (request counters) · tracking.py (MLflow)
-utilities/    classifier.py (the AI classifier and its clients) · PDF helpers (html_table, structure, paddle_worker)
-scripts/      run_pl.py · build_*_db.py · evaluate_filing.py · loadtest.py · classify.py · convert.py · load_pdf.py ·
-              run_llama_server.ps1 · run_mlflow_ui.ps1 · requirements-core.txt (small) · requirements.txt (everything)
-examples/     filings as JSON (figure1, yhi_full, ausnet) and the saved AI evaluation
+pyproject.toml            package metadata, optional extras, console commands (fsx-app, fsx-service), pytest settings
+requirements-core.txt     pinned versions: calculation, service, web app, tests (also installs the package, `-e .`)
+requirements.txt          everything (adds Docling, PyTorch + Transformers, MLflow)
+src/fsx/                  the installable package, imported as `fsx`
+  core/                   shared types (LineContext, Assignment, Template, ...), no model code
+  classifier/             the AI classifier: agent.py (six steps) · catalogue.py · embedder.py · clients.py (llama.cpp,
+                          Transformers) · prompt.py · cache.py
+  engine/                 calculation: pipeline.py (master flow) · subtotals.py · notes.py · redistribute.py · ledger.py ·
+                          checks.py · render.py · bundle.py · db.py (load from SQLite, both schemas) · evaluation.py · models.py
+  service/                api.py (FastAPI) · metrics.py (request counters) · tracking.py (MLflow)
+  app/                    web app: streamlit_app.py (page) · viz.py (tables and figures) · runner.py (running a filing)
+  pdf/                    PDF to tables helpers: load_pdf, html_table, structure, paddle_worker
+  cli/                    the `fsx-service` and `fsx-app` commands
+  paths.py                where db/, examples/ and results/ are (override with FSX_HOME)
+scripts/                  command-line tools: run_pl.py · build_*_db.py · evaluate_filing.py · loadtest.py · classify.py ·
+                          convert.py · run_llama_server.ps1 · run_mlflow_ui.ps1
+examples/                 input filings as JSON (figure1, yhi_full, ausnet)
+results/                  saved outputs (the AI-vs-gold evaluation the app shows in tab 6)
 docs/         AI_COMPONENT_REPORT · CALCULATION_ENGINE · AUSNET_RESULTS · WEB_APP
 tests/        the test suite; tests/data holds the case-study PDFs
 db/           generated databases (not committed)

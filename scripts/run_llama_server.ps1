@@ -9,7 +9,7 @@
 
  Then run the classifier service against it:
    $env:CLASSIFIER_BACKEND="server"; $env:CLASSIFIER_LLM_URL="http://127.0.0.1:8080/v1"
-   uvicorn services.classifier_api:app --port 8000
+   uvicorn fsx.service.api:app --port 8000
 
  Settings that matter
    -Parallel  slots = requests decoded simultaneously. The weights are shared; each slot only adds its KV cache.

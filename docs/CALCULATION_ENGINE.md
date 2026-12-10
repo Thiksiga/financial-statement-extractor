@@ -20,16 +20,16 @@ add up to the value), its total, and a state: *presented*, *nil* (printed as a d
 
 | Design | Does | File |
 |---|---|---|
-| Master flow, steps 0-10 | Runs one filing in memory | `engine/pipeline.py` |
-| D1 Subtotal detection | Marks SUBTOTAL, OCI and heading rows so they are never mapped | `engine/subtotals.py` |
-| D2 Note blocks | Finds which note lines a note total covers; drops reconciliations | `engine/notes.py` |
-| D4 Note linking | Links a statement line to its part of the note; orientation +-1 | `engine/notes.py` |
-| D5 Redistribution | MOVE / CONFIRM; sign guard | `engine/redistribute.py` |
-| D6 Leftovers and POOL | Memo, pool carve-out, catch-all, unanchored; closes the POOL | `engine/redistribute.py` |
-| D7 Ledger | Append-only entries; buffers; expressions; replay | `engine/ledger.py` |
-| D8 Checks | C1-C7, flags, status | `engine/checks.py` |
-| Output | Final table, run bundle | `engine/render.py`, `engine/bundle.py` |
-| D3 hook (steps 3 and 6) | Any callable `LineContext -> Assignment`: the AI classifier, reference labels, or a plain mapping | `engine/assigners.py` |
+| Master flow, steps 0-10 | Runs one filing in memory | `src/fsx/engine/pipeline.py` |
+| D1 Subtotal detection | Marks SUBTOTAL, OCI and heading rows so they are never mapped | `src/fsx/engine/subtotals.py` |
+| D2 Note blocks | Finds which note lines a note total covers; drops reconciliations | `src/fsx/engine/notes.py` |
+| D4 Note linking | Links a statement line to its part of the note; orientation +-1 | `src/fsx/engine/notes.py` |
+| D5 Redistribution | MOVE / CONFIRM; sign guard | `src/fsx/engine/redistribute.py` |
+| D6 Leftovers and POOL | Memo, pool carve-out, catch-all, unanchored; closes the POOL | `src/fsx/engine/redistribute.py` |
+| D7 Ledger | Append-only entries; buffers; expressions; replay | `src/fsx/engine/ledger.py` |
+| D8 Checks | C1-C7, flags, status | `src/fsx/engine/checks.py` |
+| Output | Final table, run bundle | `src/fsx/engine/render.py`, `src/fsx/engine/bundle.py` |
+| D3 hook (steps 3 and 6) | Any callable `LineContext -> Assignment`: the AI classifier, reference labels, or a plain mapping | `src/fsx/engine/assigners.py` |
 
 Not implemented here (outside "the components of calculation"): D0 line building from the PDF tables,
 PostgreSQL/bucket storage and commit, and the BS table. The engine starts from the lines D0 produces

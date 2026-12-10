@@ -19,9 +19,10 @@ fits directly), so the arithmetic never depends on a particular model.
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Callable, Optional
+from typing import Callable, Iterator, Optional
 
 from fsx.engine.checks import decide_status, run_checks
 from fsx.engine.ledger import RunContext
@@ -45,6 +46,8 @@ class EngineConfig:
     confidence_threshold: float = 0.80
     unresolved_leftover: str = "add"                 # "add" (assignment's Figure 1) or "flag" (design's LEFTOVER_UNRESOLVED)
     by_function_line: re.Pattern = BY_FUNCTION_LINE  # a PL_6 line matching this feeds the POOL
+    workers: int = 1                                 # classifier calls in flight at once (1 = one after another)
+    progress: Optional[Callable[[], None]] = None    # called on the calling thread after each classifier answer
 
 
 def run_filing(filing: FilingInput, assigner: Assigner, config: Optional[EngineConfig] = None) -> RunResult:
@@ -151,34 +154,58 @@ def _apply(target, a: Assignment, ctx: RunContext, cfg: EngineConfig, where: str
     return int(target.needs_review)
 
 
-def _ask(assigner: Assigner, line_ctx: LineContext, ctx: RunContext, where: str) -> Assignment:
-    """Call the classifier; if it raises, flag the line and carry on instead of aborting the whole run."""
+def _call(assigner: Assigner, line_ctx: LineContext):
+    """One classifier call; an exception is returned, not raised, so one bad line cannot abort the batch."""
     try:
         return assigner(line_ctx)
     except Exception as exc:                                    # noqa: BLE001
+        return exc
+
+
+def _ask_all(assigner: Assigner, items: list[tuple[LineContext, str]], ctx: RunContext,
+             cfg: EngineConfig) -> Iterator[Assignment]:
+    """Classify every (context, where) pair and yield the answers one by one, in the same order.
+
+    The lines of one pass do not depend on each other (a note line only needs its parent statement line, which
+    the previous pass already settled), so with `cfg.workers` > 1 they are sent to the classifier at the same
+    time. Answers are handed back in order to the calling thread, which is also where flags are raised and
+    `cfg.progress` is called; the caller applies each answer before asking for the next, so the ledger and the
+    flags come out exactly as in a sequential run.
+    If the classifier raises, the line is flagged and carries on as an unmapped, to-be-reviewed line.
+    """
+    def finish(raw, line_ctx: LineContext, where: str) -> Assignment:
+        if cfg.progress:
+            cfg.progress()
+        if not isinstance(raw, Exception):
+            return raw
         ctx.flag("CLASSIFIER_ERROR", Severity.ERROR,
-                 f"the classifier failed on '{line_ctx.label}': {type(exc).__name__}: {str(exc)[:120]}", where)
+                 f"the classifier failed on '{line_ctx.label}': {type(raw).__name__}: {str(raw)[:120]}", where)
         return Assignment(template_id=None, confidence=0.0, method=Method.CATCH_ALL, reason="classifier error",
                           needs_review=True)
+
+    if cfg.workers <= 1 or len(items) <= 1:
+        for c, w in items:
+            yield finish(_call(assigner, c), c, w)
+        return
+    with ThreadPoolExecutor(max_workers=min(cfg.workers, len(items)), thread_name_prefix="classify") as pool:
+        for raw, (c, w) in zip(pool.map(lambda item: _call(assigner, item[0]), items), items):
+            yield finish(raw, c, w)                                          # map() returns in submission order
 
 
 def _classify_statement(stmt: list[SLine], assigner: Assigner, filing: FilingInput, ctx: RunContext,
                         cfg: EngineConfig) -> int:
-    review = 0
-    for s in stmt:
-        if s.role != Role.LINE:
-            continue
-        a = _ask(assigner, LineContext(table="PL", label=s.label, company=filing.company or filing.entity,
-                                       industry=filing.industry, sign=_effect_kind(s.values)), ctx,
-                 f"statement line {s.line_no}")
-        review += _apply(s, a, ctx, cfg, f"statement line {s.line_no}", Severity.ERROR)
-    return review
+    lines = [s for s in stmt if s.role == Role.LINE]
+    items = [(LineContext(table="PL", label=s.label, company=filing.company or filing.entity,
+                          industry=filing.industry, sign=_effect_kind(s.values)), f"statement line {s.line_no}")
+             for s in lines]
+    return sum(_apply(s, a, ctx, cfg, w, Severity.ERROR)
+               for s, a, (_, w) in zip(lines, _ask_all(assigner, items, ctx, cfg), items))
 
 
 def _classify_notes(notes: list[NLine], links, assigner: Assigner, filing: FilingInput, ctx: RunContext,
                     cfg: EngineConfig) -> int:
-    review = 0
     parent_of = {id(p): l for l in links for p in l.parts}
+    lines, items = [], []
     for n in notes:
         if n.role != Role.LINE:                         # totals and reconciliation rows are never mapped
             continue
@@ -193,8 +220,10 @@ def _classify_notes(notes: list[NLine], links, assigner: Assigner, filing: Filin
         else:                                           # a leftover: no parent line
             ctxline = LineContext(table="PL", label=n.label, note_title=n.note_title or None, section=n.section,
                                   company=filing.company or filing.entity, industry=filing.industry)
-        review += _apply(n, _ask(assigner, ctxline, ctx, n.key), ctx, cfg, n.key, Severity.WARNING)
-    return review
+        lines.append(n)
+        items.append((ctxline, n.key))
+    return sum(_apply(n, a, ctx, cfg, w, Severity.WARNING)
+               for n, a, (_, w) in zip(lines, _ask_all(assigner, items, ctx, cfg), items))
 
 
 # --------------------------------------------------------------------------- step 4

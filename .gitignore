@@ -12,3 +12,5 @@ mlruns/
 
 # Generated databases: build with scripts/build_templates_db.py and scripts/build_ausnet_db.py
 db/
+
+*.egg-info/

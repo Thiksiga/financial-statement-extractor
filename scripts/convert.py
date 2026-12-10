@@ -6,7 +6,7 @@ Two tools only:
   * PaddleOCR  - PP-StructureV3, run ONLY on regions Docling found to be images:
                  pictures (tables or charts pasted as images), tables with no text
                  layer, and pages that are entirely scanned. It runs in a separate
-                 process (utilities/paddle_worker.py), so a PaddleOCR crash or hang loses
+                 process (src/fsx/pdf/paddle_worker.py), so a PaddleOCR crash or hang loses
                  one image, not the whole document; failures are recorded in the JSON.
 
 Usage:

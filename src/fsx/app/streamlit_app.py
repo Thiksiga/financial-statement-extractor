@@ -1,6 +1,6 @@
 """Web app: browse the sample database, run a filing, and watch the template movements.
 
-    streamlit run app/streamlit_app.py
+    fsx-app
 
 Tabs
   1 Database            the tables as stored (statement, notes, gold labels, extraction log and checks)
@@ -55,7 +55,8 @@ def _load(source: Path, uploaded) -> tuple[FilingInput, str]:
 
 
 def _config() -> EngineConfig:
-    return EngineConfig(unresolved_leftover=st.session_state.get("unresolved", "add"))
+    return EngineConfig(unresolved_leftover=st.session_state.get("unresolved", "add"),
+                        workers=int(st.session_state.get("workers", 1)))
 
 
 ss = st.session_state
@@ -93,6 +94,10 @@ with st.sidebar:
                     help="signed: every term keeps its sign (design). printed: as the assignment's table shows them.")
     ss["unresolved"] = st.radio("Leftover whose owner line is not in the statement", ["add", "flag"], horizontal=True,
                                 help="add: put it in its own template with a warning (assignment's Figure 1). flag: leave it and raise an error.")
+    ss["workers"] = st.number_input("Parallel model requests", min_value=1, max_value=32, value=1, step=1,
+                                    help="How many lines are sent to the model server at the same time. Use at most "
+                                         "the server's slots (the launcher script starts 8). The result is the same "
+                                         "as with 1; only the waiting time changes.")
     run_clicked = st.button("Run", type="primary", width="stretch")
 
 

@@ -1,3 +1,0 @@
-[console_scripts]
-fsx-app = fsx.cli.app:main
-fsx-service = fsx.cli.serve:main

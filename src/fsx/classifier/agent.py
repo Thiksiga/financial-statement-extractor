@@ -85,6 +85,7 @@ class TemplateClassifier:
     # single-flight: identical lines arriving while one is already being classified wait for it
     _flight_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
     _inflight: dict = field(default_factory=dict, init=False, repr=False)
+    _count_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
 
     def __post_init__(self) -> None:
         tables = {t.statement_type for t in self.templates}
@@ -195,7 +196,8 @@ class TemplateClassifier:
     def _ask_llm(self, ctx: LineContext, steps: list[str]):
         """Returns (assignment or None, timing). Timing is measured even when the answer is unusable."""
         schema = self.answer_model.model_json_schema()
-        self.llm_calls += 1
+        with self._count_lock:                                          # classify() may run on many threads
+            self.llm_calls += 1
         t0 = time.perf_counter()
         timing: dict = {}
         try:

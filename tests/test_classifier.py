@@ -1,4 +1,4 @@
-"""Tests for the D3 GenAI node (utilities/classifier.py) - section 26.4 of the solution document.
+"""Tests for the D3 GenAI node (src/fsx/classifier/) - section 26.4 of the solution document.
 
 Sections
   1. Test doubles      - scripted LLM that records every call; the template catalogue

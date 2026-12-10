@@ -1,4 +1,4 @@
-"""Tests for the P&L calculation engine (engine/): the design's mapping-engine and check cases and the
+"""Tests for the P&L calculation engine (src/fsx/engine/): the design's mapping-engine and check cases and the
 assignment's worked example.
 
 Sections
@@ -830,3 +830,95 @@ def test_a_low_confidence_llm_answer_is_still_flagged_for_review():
 def test_an_answer_outside_the_catalogue_leaves_the_line_unmapped_and_is_an_error():
     r, _ = run([S("Revenue", 1000), S("Weird line", -100)], mapping={"Revenue": "PL_1", "Weird line": None})
     assert "UNMAPPED_LINE" in codes(r, Severity.ERROR) and r.status == Status.FAILED_CHECKS
+
+
+# =========================================================================== 10. parallel classification
+class SlowScripted(ScriptedModel):
+    """ScriptedModel that sleeps, records how many calls overlapped, and can be made to fail on one label."""
+
+    def __init__(self, table, delay=0.05, fail_on=None):
+        super().__init__(table)
+        import threading
+        self.delay, self.fail_on, self._lock = delay, fail_on, threading.Lock()
+        self.active = self.max_active = 0
+
+    def complete(self, system, user, schema):
+        import time
+        with self._lock:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        try:
+            time.sleep(self.delay)
+            if self.fail_on and f"- label: {self.fail_on}\n" in user + "\n":
+                raise RuntimeError("model server exploded")
+            return super().complete(system, user, schema)
+        finally:
+            with self._lock:
+                self.active -= 1
+
+
+def _signature(r):
+    """Everything an observer of the run can see: table, status, flags, ledger, per-line answers."""
+    return (r.status, render_table(r, totals=True), [(f.code, f.message) for f in r.flags],
+            [(e.seq, e.kind, e.year, e.amount, e.to, e.frm, e.source) for e in r.ledger],
+            [(s.label, s.assigned_template, s.method) for s in r.statement_lines],
+            [(n.key, n.assigned_template, n.method) for n in r.note_lines])
+
+
+@pytest.mark.parametrize("name", ["figure1", "yhi_full"])
+def test_parallel_classification_gives_exactly_the_sequential_result(name):
+    from fsx.classifier import TemplateClassifier
+    f = load(name)
+    out = {}
+    for workers in (1, 4):
+        model = SlowScripted(_label_table(f))
+        clf = TemplateClassifier(_catalogue(), model, use_quick_accept=False)
+        out[workers] = (_signature(run_filing(f, clf.classify, EngineConfig(workers=workers))), model)
+    assert out[1][0] == out[4][0]
+    assert out[1][1].max_active == 1 and out[4][1].max_active > 1          # it really did overlap
+    assert out[1][1].calls and len(out[1][1].calls) == len(out[4][1].calls)
+
+
+def test_parallel_run_counts_every_model_call_exactly_once():
+    from fsx.classifier import TemplateClassifier
+    f = load("yhi_full")
+    model = SlowScripted(_label_table(f), delay=0.01)
+    clf = TemplateClassifier(_catalogue(), model, use_quick_accept=False)
+    run_filing(f, clf.classify, EngineConfig(workers=8))
+    assert clf.llm_calls == len(model.calls)                                  # no lost increments
+
+
+def test_a_failing_call_is_flagged_and_the_rest_carry_on_in_parallel():
+    from fsx.classifier import TemplateClassifier
+    f = load("figure1")
+    victim = next(s.label for s in f.statement_lines if s.reference_template)
+    model = SlowScripted(_label_table(f), fail_on=victim)
+    clf = TemplateClassifier(_catalogue(), model, use_quick_accept=False)
+    par = run_filing(f, clf.classify, EngineConfig(workers=4))
+    seq = run_filing(f, TemplateClassifier(_catalogue(), SlowScripted(_label_table(f), fail_on=victim),
+                                           use_quick_accept=False).classify, EngineConfig(workers=1))
+    assert _signature(par) == _signature(seq)
+    assert codes(par).count("UNMAPPED_LINE") == codes(seq).count("UNMAPPED_LINE")
+    assert any(a.assigned_template for a in par.statement_lines if a.role.value == "line")   # the other lines still mapped
+
+
+def test_an_assigner_that_raises_is_contained_in_both_modes():
+    f = load("figure1")
+    def boom(ctx):
+        raise ValueError("nope")
+    for workers in (1, 4):
+        r = run_filing(f, boom, EngineConfig(workers=workers))
+        assert "CLASSIFIER_ERROR" in codes(r)
+        assert codes(r).count("CLASSIFIER_ERROR") == len([s for s in r.statement_lines if s.role.value == "line"]) + \
+            len([n for n in r.note_lines if n.role.value == "line"])
+
+
+def test_progress_is_called_once_per_answer_on_the_calling_thread():
+    import threading
+    f = load("figure1")
+    seen = []
+    cfg = EngineConfig(workers=4, progress=lambda: seen.append(threading.current_thread()))
+    from fsx.classifier import TemplateClassifier
+    clf = TemplateClassifier(_catalogue(), SlowScripted(_label_table(f), delay=0.01), use_quick_accept=False)
+    run_filing(f, clf.classify, cfg)
+    assert len(seen) == 7 + 7 and set(seen) == {threading.current_thread()}

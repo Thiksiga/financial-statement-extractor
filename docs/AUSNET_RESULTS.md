@@ -271,6 +271,6 @@ python scripts/build_ausnet_db.py                    # rebuild db/ausnet.db and 
 python scripts/run_pl.py ausnet                      # the calculation with gold labels
 python scripts/run_pl.py ausnet --bundle runs/ausnet # also write the ledger, checks, final values
 # with the AI classifier (model server from AI_COMPONENT_REPORT.md running on :8080):
-python scripts/evaluate_filing.py examples/ausnet.json --llm-url http://127.0.0.1:8080/v1 --model qwen-bf16 --out ausnet_eval.json
+python scripts/evaluate_filing.py examples/ausnet.json --llm-url http://127.0.0.1:8080/v1 --model qwen-bf16 --out results/ausnet_eval.json
 python -m pytest tests/test_engine_ausnet.py -v
 ```

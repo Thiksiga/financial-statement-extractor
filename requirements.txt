@@ -1,8 +1,8 @@
 # Everything the project uses.
 #
-#   pip install -r scripts/requirements.txt
+#   pip install -r requirements.txt
 #
-# Only want the calculation, the web app and the tests? Use scripts/requirements-core.txt instead (much smaller).
+# Only want the calculation, the web app and the tests? Use requirements-core.txt instead (much smaller).
 # Versions are the ones the project was developed and tested with (Python 3.14, Windows 11).
 
 -r requirements-core.txt
@@ -19,18 +19,18 @@ lm-format-enforcer==0.11.3
 # --- Converting the Hugging Face weights to a llama.cpp GGUF file (README section 4); only that one command needs it.
 sentencepiece==0.2.3
 
-# --- MLflow tracking of the classifier service (services/tracking.py); only needed when tracking is switched on
+# --- MLflow tracking of the classifier service (src/fsx/service/tracking.py); only needed when tracking is switched on
 #     (CLASSIFIER_MLFLOW_TRACKING_URI). Installing it pulls in about 60 packages.
 mlflow==3.18.1
 
-# --- PDF to tables: scripts/convert.py, scripts/load_pdf.py and tests/test_convert.py
+# --- PDF to tables: scripts/convert.py, src/fsx/pdf/load_pdf.py and tests/test_convert.py
 docling==2.156.0
 docling-core==2.109.0
 numpy==2.4.6
 pillow==12.2.0
 pypdf==7.2.0
 
-# --- Optional: scanned pages and tables embedded as images (utilities/paddle_worker.py imports it lazily).
+# --- Optional: scanned pages and tables embedded as images (src/fsx/pdf/paddle_worker.py imports it lazily).
 # Not installed in the development environment.
 # paddlepaddle
 # paddleocr[doc-parser]
