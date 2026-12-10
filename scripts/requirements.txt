@@ -1,29 +1,36 @@
-# Core (installed and used)
+# Everything the project uses.
+#
+#   pip install -r scripts/requirements.txt
+#
+# Only want the calculation, the web app and the tests? Use scripts/requirements-core.txt instead (much smaller).
+# Versions are the ones the project was developed and tested with (Python 3.14, Windows 11).
+
+-r requirements-core.txt
+
+# --- In-process model: Hugging Face Transformers backend (CLASSIFIER_BACKEND=hf, scripts/classify.py --backend hf).
+# Not needed when the model runs on the llama.cpp server. On Windows the PyPI torch wheel is the CPU build; for a GPU
+# install the CUDA build from https://pytorch.org first. 4-bit loading (load_in_4bit) also needs `bitsandbytes`
+# (CUDA only, not installed here).
+torch==2.15.0
+transformers==5.26.0
+accelerate==1.16.0
+lm-format-enforcer==0.11.3
+
+# --- Converting the Hugging Face weights to a llama.cpp GGUF file (README section 4); only that one command needs it.
+sentencepiece==0.2.3
+
+# --- MLflow tracking of the classifier service (services/tracking.py); only needed when tracking is switched on
+#     (CLASSIFIER_MLFLOW_TRACKING_URI). Installing it pulls in about 60 packages.
+mlflow==3.18.1
+
+# --- PDF to tables: scripts/convert.py, scripts/load_pdf.py and tests/test_convert.py
 docling==2.156.0
 docling-core==2.109.0
 numpy==2.4.6
 pillow==12.2.0
 pypdf==7.2.0
 
-# AI classifier (D3) - Hugging Face Transformers backend, CPU or GPU
-pydantic==2.13.4
-httpx==0.29.0
-transformers==5.26.0
-accelerate==1.16.0
-lm-format-enforcer==0.11.3
-# llama.cpp route: GGUF conversion only needs sentencepiece (plus the llama.cpp release binaries)
-sentencepiece==0.2.3
-# MLflow tracking of the classifier service (services/tracking.py); optional, only needed when tracking is on
-mlflow==3.18.1
-# classifier HTTP service
-fastapi==0.166.0
-uvicorn[standard]==0.56.0
-pydantic-settings==2.16.4
-# torch is already pinned by the docling install; use the CUDA build for GPU inference
-
-# Tests
-pytest==9.2.0
-
-# Optional: only needed for image/scanned regions (convert.py imports it lazily). Not installed yet.
+# --- Optional: scanned pages and tables embedded as images (utilities/paddle_worker.py imports it lazily).
+# Not installed in the development environment.
 # paddlepaddle
 # paddleocr[doc-parser]

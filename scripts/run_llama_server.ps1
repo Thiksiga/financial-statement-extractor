@@ -2,7 +2,8 @@
  Start llama.cpp's llama-server for the classifier (model loaded once, shared by all callers).
 
  Usage:
-   .\scripts\run_llama_server.ps1                          # defaults below: 8 slots, 8 threads
+   .\scripts\run_llama_server.ps1                          # defaults: bf16 model (original precision), 8 slots, 8 threads
+   .\scripts\run_llama_server.ps1 -Model F:\models\qwen2.5-1.5b-instruct-q4_k_m.gguf    # the 4-bit file instead
    .\scripts\run_llama_server.ps1 -Parallel 4 -Threads 8   # fewer slots
    .\scripts\run_llama_server.ps1 -Gpu                     # offload all layers (needs a CUDA/Vulkan build)
 
@@ -17,7 +18,7 @@
 #>
 param(
     [string]$LlamaDir = $(if ($env:LLAMA_CPP_DIR) { $env:LLAMA_CPP_DIR } else { "F:\llama.cpp\bin" }),
-    [string]$Model    = $(if ($env:LLAMA_MODEL)   { $env:LLAMA_MODEL }   else { "F:\models\qwen2.5-1.5b-instruct-q4_k_m.gguf" }),
+    [string]$Model    = $(if ($env:LLAMA_MODEL)   { $env:LLAMA_MODEL }   else { "F:\models\qwen2.5-1.5b-instruct-bf16.gguf" }),
     [int]$Port = 8080,
     [int]$Parallel = 8,
     [int]$CtxPerSlot = 1024,
@@ -30,7 +31,7 @@ if (-not (Test-Path $Model)) { throw "model file not found: $Model (set -Model o
 
 $argsList = @("-m", $Model, "--host", "127.0.0.1", "--port", $Port,
               "-np", $Parallel, "-c", ($CtxPerSlot * $Parallel), "-t", $Threads,
-              "--alias", "qwen2.5-1.5b-instruct-q4_k_m")
+              "--alias", [System.IO.Path]::GetFileNameWithoutExtension($Model))
 if ($Gpu) { $argsList += @("-ngl", "99") }
 Write-Host "llama-server: $Parallel slot(s) x $CtxPerSlot ctx, $Threads threads, port $Port"
 & $exe @argsList
