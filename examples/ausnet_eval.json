@@ -1,0 +1,1610 @@
+{
+ "entity": "AusNet Pty Ltd",
+ "years": [
+  2024,
+  2023
+ ],
+ "classification": {
+  "all_lines": {
+   "n": 57,
+   "correct": 37,
+   "accuracy": 0.6491,
+   "correct_after_sign_guard": 43
+  },
+  "lines_with_a_gold_template": {
+   "n": 54,
+   "correct": 37,
+   "accuracy": 0.6852,
+   "correct_after_sign_guard": 43
+  },
+  "statement_lines": {
+   "n": 16,
+   "correct": 12,
+   "accuracy": 0.75,
+   "correct_after_sign_guard": 12
+  },
+  "note_lines": {
+   "n": 38,
+   "correct": 25,
+   "accuracy": 0.6579,
+   "correct_after_sign_guard": 31
+  },
+  "by_method": {
+   "llm": {
+    "n": 36,
+    "correct": 22,
+    "accuracy": 0.6111,
+    "correct_after_sign_guard": 28
+   },
+   "quick_accept": {
+    "n": 18,
+    "correct": 15,
+    "accuracy": 0.8333,
+    "correct_after_sign_guard": 15
+   }
+  },
+  "wrong": [
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Easement and land tax",
+    "gold": "PL_6",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.663,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Employee benefits expenses",
+    "gold": "PL_3",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Disposal of property, plant and equipment",
+    "gold": "PL_6",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "quick_accept",
+    "confidence": 0.51,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Finance costs",
+    "gold": "PL_7",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Excluded prescribed transmission revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Excluded negotiated transmission revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Unregulated infrastructure revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Other revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Lease interest income",
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "catch_all",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Capital expenditure",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo_exceeds",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.1",
+    "label": "Reversal of impairment (i)",
+    "gold": "PL_6",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "quick_accept",
+    "confidence": 0.51,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.4",
+    "label": "Electricity distribution (distribution licence)",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.4",
+    "label": "Gas distribution (distribution licence)",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Interest income",
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Lease interest income (i)",
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "(Gain) / loss on transactions not in a hedge relationship",
+    "gold": "PL_7",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "llm",
+    "confidence": 0.9,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "(Gain) / loss on hedge ineffectiveness",
+    "gold": "PL_7",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Unwind of discount on provisions",
+    "gold": "PL_6",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Defined benefit net interest income",
+    "gold": "PL_6",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Capitalised finance charges (iii)",
+    "gold": "PL_7",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   }
+  ],
+  "confusion": [
+   {
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "n": 4
+   },
+   {
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "n": 3
+   },
+   {
+    "gold": "PL_6",
+    "ai": "PL_5",
+    "n": 2
+   },
+   {
+    "gold": "PL_7",
+    "ai": "PL_1",
+    "n": 2
+   },
+   {
+    "gold": "PL_6",
+    "ai": "PL_8",
+    "n": 1
+   },
+   {
+    "gold": "PL_3",
+    "ai": "PL_6",
+    "n": 1
+   },
+   {
+    "gold": "PL_7",
+    "ai": "PL_6",
+    "n": 1
+   },
+   {
+    "gold": "PL_7",
+    "ai": "PL_5",
+    "n": 1
+   },
+   {
+    "gold": "PL_6",
+    "ai": "PL_7",
+    "n": 1
+   },
+   {
+    "gold": "PL_6",
+    "ai": "PL_1",
+    "n": 1
+   }
+  ],
+  "lines_without_a_gold_template": [
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Capital expenditure",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo_exceeds",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.4",
+    "label": "Electricity distribution (distribution licence)",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.4",
+    "label": "Gas distribution (distribution licence)",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   }
+  ],
+  "all": [
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Revenue",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Use of system and associated charges",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Easement and land tax",
+    "gold": "PL_6",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.663,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Employee benefits expenses",
+    "gold": "PL_3",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "External maintenance and contractors' services",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Materials",
+    "gold": "PL_4",
+    "ai": "PL_4",
+    "after_guard": "PL_4",
+    "method": "quick_accept",
+    "confidence": 0.548,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Information technology and communication costs",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Administrative expenses",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "quick_accept",
+    "confidence": 0.62,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Service level payments",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Disposal of property, plant and equipment",
+    "gold": "PL_6",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "quick_accept",
+    "confidence": 0.51,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "(Impairment) / reversal of impairment of non-financial assets",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Other expenses",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "quick_accept",
+    "confidence": 0.62,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Depreciation and amortisation",
+    "gold": "PL_5",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "llm",
+    "confidence": 1.0,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Finance income",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "quick_accept",
+    "confidence": 0.541,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Finance costs",
+    "gold": "PL_7",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "statement",
+    "where": "income statement",
+    "label": "Income tax benefit (expense)",
+    "gold": "PL_8",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.545,
+    "disposition": "",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Regulated revenue",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Excluded prescribed transmission revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Excluded negotiated transmission revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Unregulated infrastructure revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Customer contributions",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Service revenue",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Other revenue",
+    "gold": "PL_1",
+    "ai": "PL_6",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Segment network costs and taxes",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Segment operating expenses",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "quick_accept",
+    "confidence": 0.658,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Segment disposal of fixed assets",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Reversal of impairment of non-financial assets",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Lease interest income",
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "catch_all",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Depreciation and amortisation",
+    "gold": "PL_5",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "llm",
+    "confidence": 1.0,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.1",
+    "label": "Capital expenditure",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo_exceeds",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note B.2",
+    "label": "At a point in time",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.2",
+    "label": "Over time",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.2",
+    "label": "Operating lease income",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "quick_accept",
+    "confidence": 0.5,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.2",
+    "label": "Income from government grants (v)",
+    "gold": "PL_1",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "quick_accept",
+    "confidence": 0.622,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.4",
+    "label": "Current tax",
+    "gold": "PL_8",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.679,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.4",
+    "label": "Prior year under/(over) provision - current tax",
+    "gold": "PL_8",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.752,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.4",
+    "label": "Deferred tax",
+    "gold": "PL_8",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.679,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.4",
+    "label": "Prior year (over)/under provision - deferred tax",
+    "gold": "PL_8",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.752,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note B.4",
+    "label": "Settlement of ATO Matters (ii)",
+    "gold": "PL_8",
+    "ai": "PL_8",
+    "after_guard": "PL_8",
+    "method": "quick_accept",
+    "confidence": 0.545,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note C.1",
+    "label": "Depreciation expense",
+    "gold": "PL_5",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "quick_accept",
+    "confidence": 0.543,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note C.1",
+    "label": "Reversal of impairment (i)",
+    "gold": "PL_6",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "quick_accept",
+    "confidence": 0.51,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.2",
+    "label": "Amortisation expense",
+    "gold": "PL_5",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "quick_accept",
+    "confidence": 0.51,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note C.2",
+    "label": "Impairment (ii)",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note C.4",
+    "label": "Electricity distribution (distribution licence)",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note C.4",
+    "label": "Gas distribution (distribution licence)",
+    "gold": null,
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "memo",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Interest income",
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Lease interest income (i)",
+    "gold": "PL_1",
+    "ai": "PL_7",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "sign_guard",
+    "correct": false,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Interest expense",
+    "gold": "PL_7",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Interest expense - leases",
+    "gold": "PL_7",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Other finance charges - cash",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 1.0,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Other finance charges - non-cash",
+    "gold": "PL_6",
+    "ai": "PL_6",
+    "after_guard": "PL_6",
+    "method": "llm",
+    "confidence": 1.0,
+    "disposition": "confirm",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "(Gain) / loss on fair value hedges",
+    "gold": "PL_7",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": true,
+    "correct_after_guard": true
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "(Gain) / loss on transactions not in a hedge relationship",
+    "gold": "PL_7",
+    "ai": "PL_5",
+    "after_guard": "PL_5",
+    "method": "llm",
+    "confidence": 0.9,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "(Gain) / loss on hedge ineffectiveness",
+    "gold": "PL_7",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Unwind of discount on provisions",
+    "gold": "PL_6",
+    "ai": "PL_7",
+    "after_guard": "PL_7",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Defined benefit net interest income",
+    "gold": "PL_6",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   },
+   {
+    "kind": "note",
+    "where": "note D.4",
+    "label": "Capitalised finance charges (iii)",
+    "gold": "PL_7",
+    "ai": "PL_1",
+    "after_guard": "PL_1",
+    "method": "llm",
+    "confidence": 0.95,
+    "disposition": "move",
+    "correct": false,
+    "correct_after_guard": false
+   }
+  ]
+ },
+ "classifier": {
+  "calls_to_classify": 57,
+  "model_calls": 39,
+  "seconds_in_classifier": 331.0,
+  "wall_seconds_ai_run": 331.1,
+  "cache": {
+   "entries": 57,
+   "max_entries": 10000,
+   "ttl_s": 0.0,
+   "hits": 0,
+   "misses": 57,
+   "evictions": 0,
+   "expired": 0,
+   "hit_rate": 0.0
+  }
+ },
+ "gold": {
+  "status": "needs_review",
+  "checks": {
+   "C1": "pass",
+   "C2": "pass",
+   "C3": "pass",
+   "C4": "pass",
+   "C5": "pass",
+   "C6": "pass",
+   "C7": "FAIL"
+  },
+  "check_detail": {
+   "C5": "(warning) PL_8 2023: -492.8",
+   "C7": "3 assignment(s) need review"
+  },
+  "flags": [
+   {
+    "code": "MISSING_YEAR",
+    "severity": "warning",
+    "message": "note C.2 'Impairment (ii)' has no value for 2024; taken as 0",
+    "where": "note C.2"
+   },
+   {
+    "code": "NOTE_LINK_FAILED",
+    "severity": "warning",
+    "message": "no part of note C.4 adds up to '(Impairment) / reversal of impairment of non-financial assets'; its note lines become leftovers",
+    "where": "statement line 11"
+   },
+   {
+    "code": "UNMAPPED_LINE",
+    "severity": "warning",
+    "message": "'Capital expenditure' got no usable template (None)",
+    "where": "B.1:17"
+   },
+   {
+    "code": "UNMAPPED_LINE",
+    "severity": "warning",
+    "message": "'Electricity distribution (distribution licence)' got no usable template (None)",
+    "where": "C.4:42"
+   },
+   {
+    "code": "UNMAPPED_LINE",
+    "severity": "warning",
+    "message": "'Gas distribution (distribution licence)' got no usable template (None)",
+    "where": "C.4:43"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Defined benefit net interest income' (note D.4) looks like PL_6 but its effect 3.2/3.4 contradicts the template; kept in PL_7",
+    "where": "D.4:55"
+   },
+   {
+    "code": "NOTE_LINE_UNMAPPED",
+    "severity": "warning",
+    "message": "note line 'Capital expenditure' (note B.1) has no template; left out",
+    "where": "B.1:17"
+   },
+   {
+    "code": "NOTE_LINE_UNMAPPED",
+    "severity": "warning",
+    "message": "note line 'Electricity distribution (distribution licence)' (note C.4) has no template; left out",
+    "where": "C.4:42"
+   },
+   {
+    "code": "NOTE_LINE_UNMAPPED",
+    "severity": "warning",
+    "message": "note line 'Gas distribution (distribution licence)' (note C.4) has no template; left out",
+    "where": "C.4:43"
+   },
+   {
+    "code": "NEGATIVE_PL6_PL8",
+    "severity": "warning",
+    "message": "negative value in an expense template that can legitimately be negative: PL_8 2023: -492.8",
+    "where": ""
+   }
+  ],
+  "flag_counts": {
+   "MISSING_YEAR": 1,
+   "NOTE_LINK_FAILED": 1,
+   "UNMAPPED_LINE": 3,
+   "SIGN_GUARD": 1,
+   "NOTE_LINE_UNMAPPED": 3,
+   "NEGATIVE_PL6_PL8": 1
+  },
+  "review_count": 3,
+  "table": {
+   "PL_1|2024": {
+    "state": "presented",
+    "total": "2328.0",
+    "expression": "2,290.5 + 37.5"
+   },
+   "PL_1|2023": {
+    "state": "presented",
+    "total": "2228.9",
+    "expression": "2,201.1 + 27.8"
+   },
+   "PL_2|2024": {
+    "state": "not_presented",
+    "total": "0",
+    "expression": "not presented"
+   },
+   "PL_2|2023": {
+    "state": "not_presented",
+    "total": "0",
+    "expression": "not presented"
+   },
+   "PL_3|2024": {
+    "state": "presented",
+    "total": "141.8",
+    "expression": "141.8"
+   },
+   "PL_3|2023": {
+    "state": "presented",
+    "total": "146.2",
+    "expression": "146.2"
+   },
+   "PL_4|2024": {
+    "state": "presented",
+    "total": "8.2",
+    "expression": "8.2"
+   },
+   "PL_4|2023": {
+    "state": "presented",
+    "total": "21.2",
+    "expression": "21.2"
+   },
+   "PL_5|2024": {
+    "state": "presented",
+    "total": "516.8",
+    "expression": "516.8"
+   },
+   "PL_5|2023": {
+    "state": "presented",
+    "total": "525.2",
+    "expression": "525.2"
+   },
+   "PL_6|2024": {
+    "state": "presented",
+    "total": "876.3",
+    "expression": "136.0 + 265.3 + 204.8 + 93.8 + 52.3 + 36.2 + 11.3 - 1.8 + 68.0 + 6.1 + 1.5 + 2.8"
+   },
+   "PL_6|2023": {
+    "state": "presented",
+    "total": "775.7",
+    "expression": "116.6 + 242.9 + 169.4 + 75.7 + 37.0 + 8.0 + 8.5 + 14.4 + 80.9 + 6.1 + 15.1 + 1.1"
+   },
+   "PL_7|2024": {
+    "state": "presented",
+    "total": "440.5",
+    "expression": "450.9 - 6.1 - 1.5 - 2.8"
+   },
+   "PL_7|2023": {
+    "state": "presented",
+    "total": "432.9",
+    "expression": "455.2 - 6.1 - 15.1 - 1.1"
+   },
+   "PL_8|2024": {
+    "state": "presented",
+    "total": "200.8",
+    "expression": "200.8"
+   },
+   "PL_8|2023": {
+    "state": "presented",
+    "total": "-492.8",
+    "expression": "-492.8"
+   }
+  },
+  "tolerance": "0.1",
+  "places": 1
+ },
+ "ai": {
+  "status": "failed_checks",
+  "checks": {
+   "C1": "pass",
+   "C2": "FAIL",
+   "C3": "pass",
+   "C4": "pass",
+   "C5": "pass",
+   "C6": "pass",
+   "C7": "pass"
+  },
+  "check_detail": {
+   "C2": "2024: templates 609.7 vs 'Profit before income tax' 344.4; 2023: templates 570.6 vs 'Profit before income tax' 327.7",
+   "C5": "(warning) PL_8 2023: -249.9"
+  },
+  "flags": [
+   {
+    "code": "MISSING_YEAR",
+    "severity": "warning",
+    "message": "note C.2 'Impairment (ii)' has no value for 2024; taken as 0",
+    "where": "note C.2"
+   },
+   {
+    "code": "NOTE_LINK_FAILED",
+    "severity": "warning",
+    "message": "no part of note C.4 adds up to '(Impairment) / reversal of impairment of non-financial assets'; its note lines become leftovers",
+    "where": "statement line 11"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Excluded prescribed transmission revenue' (note B.1) looks like PL_6 but its effect 36.5/36 contradicts the template; kept in PL_1",
+    "where": "B.1:1"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Excluded negotiated transmission revenue' (note B.1) looks like PL_6 but its effect 28.1/24.4 contradicts the template; kept in PL_1",
+    "where": "B.1:2"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Unregulated infrastructure revenue' (note B.1) looks like PL_6 but its effect 94.6/78.5 contradicts the template; kept in PL_1",
+    "where": "B.1:3"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Other revenue' (note B.1) looks like PL_6 but its effect 27.9/66.9 contradicts the template; kept in PL_1",
+    "where": "B.1:6"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Interest income' (note D.4) looks like PL_7 but its effect 1.8/2.2 contradicts the template; kept in PL_1",
+    "where": "D.4:44"
+   },
+   {
+    "code": "SIGN_GUARD",
+    "severity": "warning",
+    "message": "'Lease interest income (i)' (note D.4) looks like PL_7 but its effect 35.7/25.6 contradicts the template; kept in PL_1",
+    "where": "D.4:45"
+   },
+   {
+    "code": "CATCH_ALL_USED",
+    "severity": "warning",
+    "message": "'Lease interest income' (note B.1) taken out of 'Other expenses'",
+    "where": "B.1:13"
+   },
+   {
+    "code": "MEMO_EXCEEDS_OWNER",
+    "severity": "error",
+    "message": "'Capital expenditure' (note B.1, PL_6) is larger than every statement line with that template",
+    "where": "B.1:17"
+   },
+   {
+    "code": "NEGATIVE_PL6_PL8",
+    "severity": "warning",
+    "message": "negative value in an expense template that can legitimately be negative: PL_8 2023: -249.9",
+    "where": ""
+   }
+  ],
+  "flag_counts": {
+   "MISSING_YEAR": 1,
+   "NOTE_LINK_FAILED": 1,
+   "SIGN_GUARD": 6,
+   "CATCH_ALL_USED": 1,
+   "MEMO_EXCEEDS_OWNER": 1,
+   "NEGATIVE_PL6_PL8": 1
+  },
+  "review_count": 0,
+  "table": {
+   "PL_1|2024": {
+    "state": "presented",
+    "total": "2378.8",
+    "expression": "2,290.5 + 37.5 + 8.0 + 3.2 + 39.6"
+   },
+   "PL_1|2023": {
+    "state": "presented",
+    "total": "2261.2",
+    "expression": "2,201.1 + 27.8 + 3.4 + 28.9"
+   },
+   "PL_2|2024": {
+    "state": "not_presented",
+    "total": "0",
+    "expression": "not presented"
+   },
+   "PL_2|2023": {
+    "state": "not_presented",
+    "total": "0",
+    "expression": "not presented"
+   },
+   "PL_3|2024": {
+    "state": "not_presented",
+    "total": "0",
+    "expression": "not presented"
+   },
+   "PL_3|2023": {
+    "state": "not_presented",
+    "total": "0",
+    "expression": "not presented"
+   },
+   "PL_4|2024": {
+    "state": "presented",
+    "total": "8.2",
+    "expression": "8.2"
+   },
+   "PL_4|2023": {
+    "state": "presented",
+    "total": "21.2",
+    "expression": "21.2"
+   },
+   "PL_5|2024": {
+    "state": "presented",
+    "total": "528.3",
+    "expression": "11.3 + 516.8 + 0.2"
+   },
+   "PL_5|2023": {
+    "state": "presented",
+    "total": "534.7",
+    "expression": "8.5 + 525.2 + 1.0"
+   },
+   "PL_6|2024": {
+    "state": "presented",
+    "total": "703.0",
+    "expression": "136.0 + 141.8 + 204.8 + 93.8 + 52.3 + 36.2 - 1.8 + 68.0 + 450.9 - 484.9 - 2.0 - 4.2 - 0.2 + 8.0 - 2.8 + 3.2 + 39.6 - 35.7"
+   },
+   "PL_6|2023": {
+    "state": "presented",
+    "total": "643.8",
+    "expression": "116.6 + 146.2 + 169.4 + 75.7 + 37.0 + 8.0 + 14.4 + 80.9 + 455.2 - 455.2 - 2.0 - 7.0 - 1.0 - 1.1 + 3.4 + 28.9 - 25.6"
+   },
+   "PL_7|2024": {
+    "state": "presented",
+    "total": "529.6",
+    "expression": "484.9 + 2.0 + 4.2 + 2.8 + 35.7"
+   },
+   "PL_7|2023": {
+    "state": "presented",
+    "total": "490.9",
+    "expression": "455.2 + 2.0 + 7.0 + 1.1 + 25.6"
+   },
+   "PL_8|2024": {
+    "state": "presented",
+    "total": "466.1",
+    "expression": "265.3 + 200.8"
+   },
+   "PL_8|2023": {
+    "state": "presented",
+    "total": "-249.9",
+    "expression": "242.9 - 492.8"
+   }
+  },
+  "tolerance": "0.1",
+  "places": 1
+ },
+ "table_cells_that_differ": [
+  {
+   "template": "PL_1",
+   "year": 2024,
+   "gold": "2,290.5 + 37.5",
+   "gold_total": "2328.0",
+   "ai": "2,290.5 + 37.5 + 8.0 + 3.2 + 39.6",
+   "ai_total": "2378.8"
+  },
+  {
+   "template": "PL_1",
+   "year": 2023,
+   "gold": "2,201.1 + 27.8",
+   "gold_total": "2228.9",
+   "ai": "2,201.1 + 27.8 + 3.4 + 28.9",
+   "ai_total": "2261.2"
+  },
+  {
+   "template": "PL_3",
+   "year": 2024,
+   "gold": "141.8",
+   "gold_total": "141.8",
+   "ai": "not presented",
+   "ai_total": "0"
+  },
+  {
+   "template": "PL_3",
+   "year": 2023,
+   "gold": "146.2",
+   "gold_total": "146.2",
+   "ai": "not presented",
+   "ai_total": "0"
+  },
+  {
+   "template": "PL_5",
+   "year": 2024,
+   "gold": "516.8",
+   "gold_total": "516.8",
+   "ai": "11.3 + 516.8 + 0.2",
+   "ai_total": "528.3"
+  },
+  {
+   "template": "PL_5",
+   "year": 2023,
+   "gold": "525.2",
+   "gold_total": "525.2",
+   "ai": "8.5 + 525.2 + 1.0",
+   "ai_total": "534.7"
+  },
+  {
+   "template": "PL_6",
+   "year": 2024,
+   "gold": "136.0 + 265.3 + 204.8 + 93.8 + 52.3 + 36.2 + 11.3 - 1.8 + 68.0 + 6.1 + 1.5 + 2.8",
+   "gold_total": "876.3",
+   "ai": "136.0 + 141.8 + 204.8 + 93.8 + 52.3 + 36.2 - 1.8 + 68.0 + 450.9 - 484.9 - 2.0 - 4.2 - 0.2 + 8.0 - 2.8 + 3.2 + 39.6 - 35.7",
+   "ai_total": "703.0"
+  },
+  {
+   "template": "PL_6",
+   "year": 2023,
+   "gold": "116.6 + 242.9 + 169.4 + 75.7 + 37.0 + 8.0 + 8.5 + 14.4 + 80.9 + 6.1 + 15.1 + 1.1",
+   "gold_total": "775.7",
+   "ai": "116.6 + 146.2 + 169.4 + 75.7 + 37.0 + 8.0 + 14.4 + 80.9 + 455.2 - 455.2 - 2.0 - 7.0 - 1.0 - 1.1 + 3.4 + 28.9 - 25.6",
+   "ai_total": "643.8"
+  },
+  {
+   "template": "PL_7",
+   "year": 2024,
+   "gold": "450.9 - 6.1 - 1.5 - 2.8",
+   "gold_total": "440.5",
+   "ai": "484.9 + 2.0 + 4.2 + 2.8 + 35.7",
+   "ai_total": "529.6"
+  },
+  {
+   "template": "PL_7",
+   "year": 2023,
+   "gold": "455.2 - 6.1 - 15.1 - 1.1",
+   "gold_total": "432.9",
+   "ai": "455.2 + 2.0 + 7.0 + 1.1 + 25.6",
+   "ai_total": "490.9"
+  },
+  {
+   "template": "PL_8",
+   "year": 2024,
+   "gold": "200.8",
+   "gold_total": "200.8",
+   "ai": "265.3 + 200.8",
+   "ai_total": "466.1"
+  },
+  {
+   "template": "PL_8",
+   "year": 2023,
+   "gold": "-492.8",
+   "gold_total": "-492.8",
+   "ai": "242.9 - 492.8",
+   "ai_total": "-249.9"
+  }
+ ],
+ "cells_total": 16,
+ "table_gold_markdown": "| Template ID | Template name | 2024 | 2023 | Mapped from |\n|---|---|---|---|---|\n| PL_1 | Total Sales | 2,290.5 + 37.5 | 2,201.1 + 27.8 | Revenue (note B.1, B.2), Finance income (note D.4) |\n| PL_2 | Cost of Sales | not presented | not presented | Not in this statement |\n| PL_3 | Wages and Salaries | 141.8 | 146.2 | Employee benefits expenses |\n| PL_4 | Raw Material not in Cost of Sales | 8.2 | 21.2 | Materials |\n| PL_5 | Depreciation | 516.8 | 525.2 | Depreciation and amortisation (note C.1, C.2) |\n| PL_6 | Other Expenses | 136.0 + 265.3 + 204.8 + 93.8 + 52.3 + 36.2 + 11.3 - 1.8 + 68.0 + 6.1 + 1.5 + 2.8 | 116.6 + 242.9 + 169.4 + 75.7 + 37.0 + 8.0 + 8.5 + 14.4 + 80.9 + 6.1 + 15.1 + 1.1 | Use of system and associated charges, Easement and land tax, External maintenance and contractors' services, Information technology and communication costs, Administrative expenses, Service level payments, Disposal of property, plant and equipment, (Impairment) / reversal of impairment of non-financial assets (note C.4), Other expenses, Other finance charges - cash (note D.4), Other finance charges - non-cash (note D.4), Unwind of discount on provisions (note D.4) |\n| PL_7 | Interest on Borrowings | 450.9 - 6.1 - 1.5 - 2.8 | 455.2 - 6.1 - 15.1 - 1.1 | Finance costs (note D.4), Other finance charges - cash (note D.4), Other finance charges - non-cash (note D.4), Unwind of discount on provisions (note D.4) |\n| PL_8 | Income Tax | 200.8 | -492.8 | Income tax benefit (expense) (note B.4) |",
+ "table_ai_markdown": "| Template ID | Template name | 2024 | 2023 | Mapped from |\n|---|---|---|---|---|\n| PL_1 | Total Sales | 2,290.5 + 37.5 + 8.0 + 3.2 + 39.6 | 2,201.1 + 27.8 + 3.4 + 28.9 | Revenue (note B.1, B.2), Finance income (note D.4), (Gain) / loss on hedge ineffectiveness (note D.4), Defined benefit net interest income (note D.4), Capitalised finance charges (iii) (note D.4) |\n| PL_2 | Cost of Sales | not presented | not presented | Not in this statement |\n| PL_3 | Wages and Salaries | not presented | not presented | Not in this statement |\n| PL_4 | Raw Material not in Cost of Sales | 8.2 | 21.2 | Materials |\n| PL_5 | Depreciation | 11.3 + 516.8 + 0.2 | 8.5 + 525.2 + 1.0 | Disposal of property, plant and equipment, Depreciation and amortisation (note C.1, C.2), (Gain) / loss on transactions not in a hedge relationship (note D.4) |\n| PL_6 | Other Expenses | 136.0 + 141.8 + 204.8 + 93.8 + 52.3 + 36.2 - 1.8 + 68.0 + 450.9 - 484.9 - 2.0 - 4.2 - 0.2 + 8.0 - 2.8 + 3.2 + 39.6 - 35.7 | 116.6 + 146.2 + 169.4 + 75.7 + 37.0 + 8.0 + 14.4 + 80.9 + 455.2 - 455.2 - 2.0 - 7.0 - 1.0 - 1.1 + 3.4 + 28.9 - 25.6 | Use of system and associated charges, Employee benefits expenses, External maintenance and contractors' services, Information technology and communication costs, Administrative expenses, Service level payments, (Impairment) / reversal of impairment of non-financial assets (note C.4), Other expenses, Finance costs (note D.4), Interest expense (note D.4), Interest expense - leases (note D.4), (Gain) / loss on fair value hedges (note D.4), (Gain) / loss on transactions not in a hedge relationship (note D.4), (Gain) / loss on hedge ineffectiveness (note D.4), Unwind of discount on provisions (note D.4), Defined benefit net interest income (note D.4), Capitalised finance charges (iii) (note D.4), Lease interest income (note B.1) |\n| PL_7 | Interest on Borrowings | 484.9 + 2.0 + 4.2 + 2.8 + 35.7 | 455.2 + 2.0 + 7.0 + 1.1 + 25.6 | Interest expense (note D.4), Interest expense - leases (note D.4), (Gain) / loss on fair value hedges (note D.4), Unwind of discount on provisions (note D.4), Lease interest income (note B.1) |\n| PL_8 | Income Tax | 265.3 + 200.8 | 242.9 - 492.8 | Easement and land tax, Income tax benefit (expense) (note B.4) |"
+}

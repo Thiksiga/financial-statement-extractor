@@ -1,0 +1,1291 @@
+{
+ "entity": "AusNet Pty Ltd",
+ "statement_name": "Consolidated income statement",
+ "period_end": "31 December 2024",
+ "years": [
+  2024,
+  2023
+ ],
+ "currency": "AUD",
+ "rounding": "$M, one decimal place",
+ "scale": 1,
+ "company": "AusNet Pty Ltd",
+ "industry": "Electricity, gas, water and waste services",
+ "statement_lines": [
+  {
+   "line_no": 1,
+   "label": "Revenue",
+   "notes_raw": "B.1, B.2",
+   "values": {
+    "2023": 2201.1,
+    "2024": 2290.5
+   },
+   "raw": {
+    "2023": "2,201.1",
+    "2024": "2,290.5"
+   },
+   "bold": true,
+   "reference_template": "PL_1"
+  },
+  {
+   "line_no": 2,
+   "label": "Use of system and associated charges",
+   "notes_raw": null,
+   "values": {
+    "2023": -116.6,
+    "2024": -136
+   },
+   "raw": {
+    "2023": "(116.6)",
+    "2024": "(136.0)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 3,
+   "label": "Easement and land tax",
+   "notes_raw": null,
+   "values": {
+    "2023": -242.9,
+    "2024": -265.3
+   },
+   "raw": {
+    "2023": "(242.9)",
+    "2024": "(265.3)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 4,
+   "label": "Employee benefits expenses",
+   "notes_raw": null,
+   "values": {
+    "2023": -146.2,
+    "2024": -141.8
+   },
+   "raw": {
+    "2023": "(146.2)",
+    "2024": "(141.8)"
+   },
+   "bold": false,
+   "reference_template": "PL_3"
+  },
+  {
+   "line_no": 5,
+   "label": "External maintenance and contractors' services",
+   "notes_raw": null,
+   "values": {
+    "2023": -169.4,
+    "2024": -204.8
+   },
+   "raw": {
+    "2023": "(169.4)",
+    "2024": "(204.8)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 6,
+   "label": "Materials",
+   "notes_raw": null,
+   "values": {
+    "2023": -21.2,
+    "2024": -8.2
+   },
+   "raw": {
+    "2023": "(21.2)",
+    "2024": "(8.2)"
+   },
+   "bold": false,
+   "reference_template": "PL_4"
+  },
+  {
+   "line_no": 7,
+   "label": "Information technology and communication costs",
+   "notes_raw": null,
+   "values": {
+    "2023": -75.7,
+    "2024": -93.8
+   },
+   "raw": {
+    "2023": "(75.7)",
+    "2024": "(93.8)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 8,
+   "label": "Administrative expenses",
+   "notes_raw": null,
+   "values": {
+    "2023": -37,
+    "2024": -52.3
+   },
+   "raw": {
+    "2023": "(37.0)",
+    "2024": "(52.3)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 9,
+   "label": "Service level payments",
+   "notes_raw": null,
+   "values": {
+    "2023": -8,
+    "2024": -36.2
+   },
+   "raw": {
+    "2023": "(8.0)",
+    "2024": "(36.2)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 10,
+   "label": "Disposal of property, plant and equipment",
+   "notes_raw": null,
+   "values": {
+    "2023": -8.5,
+    "2024": -11.3
+   },
+   "raw": {
+    "2023": "(8.5)",
+    "2024": "(11.3)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 11,
+   "label": "(Impairment) / reversal of impairment of non-financial assets",
+   "notes_raw": "C.4",
+   "values": {
+    "2023": -14.4,
+    "2024": 1.8
+   },
+   "raw": {
+    "2023": "(14.4)",
+    "2024": "1.8"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 12,
+   "label": "Other expenses",
+   "notes_raw": null,
+   "values": {
+    "2023": -80.9,
+    "2024": -68
+   },
+   "raw": {
+    "2023": "(80.9)",
+    "2024": "(68.0)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "line_no": 13,
+   "label": "Total expenses excluding depreciation, amortisation, interest and tax",
+   "notes_raw": null,
+   "values": {
+    "2023": -920.8,
+    "2024": -1015.9
+   },
+   "raw": {
+    "2023": "(920.8)",
+    "2024": "(1,015.9)"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "line_no": 14,
+   "label": "Earnings before interest, tax, depreciation and amortisation",
+   "notes_raw": null,
+   "values": {
+    "2023": 1280.3,
+    "2024": 1274.6
+   },
+   "raw": {
+    "2023": "1,280.3",
+    "2024": "1,274.6"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "line_no": 15,
+   "label": "Depreciation and amortisation",
+   "notes_raw": "C.1, C.2",
+   "values": {
+    "2023": -525.2,
+    "2024": -516.8
+   },
+   "raw": {
+    "2023": "(525.2)",
+    "2024": "(516.8)"
+   },
+   "bold": false,
+   "reference_template": "PL_5"
+  },
+  {
+   "line_no": 16,
+   "label": "Profit from operating activities",
+   "notes_raw": null,
+   "values": {
+    "2023": 755.1,
+    "2024": 757.8
+   },
+   "raw": {
+    "2023": "755.1",
+    "2024": "757.8"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "line_no": 17,
+   "label": "Finance income",
+   "notes_raw": "D.4",
+   "values": {
+    "2023": 27.8,
+    "2024": 37.5
+   },
+   "raw": {
+    "2023": "27.8",
+    "2024": "37.5"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "line_no": 18,
+   "label": "Finance costs",
+   "notes_raw": "D.4",
+   "values": {
+    "2023": -455.2,
+    "2024": -450.9
+   },
+   "raw": {
+    "2023": "(455.2)",
+    "2024": "(450.9)"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "line_no": 19,
+   "label": "Net finance costs",
+   "notes_raw": null,
+   "values": {
+    "2023": -427.4,
+    "2024": -413.4
+   },
+   "raw": {
+    "2023": "(427.4)",
+    "2024": "(413.4)"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "line_no": 20,
+   "label": "Profit before income tax",
+   "notes_raw": null,
+   "values": {
+    "2023": 327.7,
+    "2024": 344.4
+   },
+   "raw": {
+    "2023": "327.7",
+    "2024": "344.4"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "line_no": 21,
+   "label": "Income tax benefit (expense)",
+   "notes_raw": "B.4",
+   "values": {
+    "2023": 492.8,
+    "2024": -200.8
+   },
+   "raw": {
+    "2023": "492.8",
+    "2024": "(200.8)"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "line_no": 22,
+   "label": "Profit for the year",
+   "notes_raw": null,
+   "values": {
+    "2023": 820.5,
+    "2024": 143.6
+   },
+   "raw": {
+    "2023": "820.5",
+    "2024": "143.6"
+   },
+   "bold": true,
+   "reference_template": null
+  }
+ ],
+ "note_lines": [
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Regulated revenue",
+   "values": {
+    "2023": 1817.6,
+    "2024": 1949.3
+   },
+   "raw": {
+    "2023": "1,817.6",
+    "2024": "1,949.3"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Excluded prescribed transmission revenue",
+   "values": {
+    "2023": 36,
+    "2024": 36.5
+   },
+   "raw": {
+    "2023": "36.0",
+    "2024": "36.5"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Excluded negotiated transmission revenue",
+   "values": {
+    "2023": 24.4,
+    "2024": 28.1
+   },
+   "raw": {
+    "2023": "24.4",
+    "2024": "28.1"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Unregulated infrastructure revenue",
+   "values": {
+    "2023": 78.5,
+    "2024": 94.6
+   },
+   "raw": {
+    "2023": "78.5",
+    "2024": "94.6"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Customer contributions",
+   "values": {
+    "2023": 115.3,
+    "2024": 109.9
+   },
+   "raw": {
+    "2023": "115.3",
+    "2024": "109.9"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Service revenue",
+   "values": {
+    "2023": 62.4,
+    "2024": 44.2
+   },
+   "raw": {
+    "2023": "62.4",
+    "2024": "44.2"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Other revenue",
+   "values": {
+    "2023": 66.9,
+    "2024": 27.9
+   },
+   "raw": {
+    "2023": "66.9",
+    "2024": "27.9"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Total segment revenue",
+   "values": {
+    "2023": 2201.1,
+    "2024": 2290.5
+   },
+   "raw": {
+    "2023": "2,201.1",
+    "2024": "2,290.5"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Segment network costs and taxes",
+   "values": {
+    "2023": -359.5,
+    "2024": -401.3
+   },
+   "raw": {
+    "2023": "(359.5)",
+    "2024": "(401.3)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Segment operating expenses",
+   "values": {
+    "2023": -538.4,
+    "2024": -605.1
+   },
+   "raw": {
+    "2023": "(538.4)",
+    "2024": "(605.1)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Segment disposal of fixed assets",
+   "values": {
+    "2023": -8.5,
+    "2024": -11.3
+   },
+   "raw": {
+    "2023": "(8.5)",
+    "2024": "(11.3)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Reversal of impairment of non-financial assets",
+   "values": {
+    "2023": -14.4,
+    "2024": 1.8
+   },
+   "raw": {
+    "2023": "(14.4)",
+    "2024": "1.8"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Segment result - EBITDA",
+   "values": {
+    "2023": 1280.3,
+    "2024": 1274.6
+   },
+   "raw": {
+    "2023": "1,280.3",
+    "2024": "1,274.6"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Lease interest income",
+   "values": {
+    "2023": 25.6,
+    "2024": 35.7
+   },
+   "raw": {
+    "2023": "25.6",
+    "2024": "35.7"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "EBITDAaL",
+   "values": {
+    "2023": 1305.9,
+    "2024": 1310.3
+   },
+   "raw": {
+    "2023": "1,305.9",
+    "2024": "1,310.3"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Depreciation and amortisation",
+   "values": {
+    "2023": -525.2,
+    "2024": -516.8
+   },
+   "raw": {
+    "2023": "(525.2)",
+    "2024": "(516.8)"
+   },
+   "bold": false,
+   "reference_template": "PL_5"
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Profit from operating activity",
+   "values": {
+    "2023": 755.1,
+    "2024": 757.8
+   },
+   "raw": {
+    "2023": "755.1",
+    "2024": "757.8"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.1",
+   "note_title": "Segment results",
+   "section": "(b) Reportable segment financial information (Consolidated column)",
+   "label": "Capital expenditure",
+   "values": {
+    "2023": 1086.9,
+    "2024": 1323.7
+   },
+   "raw": {
+    "2023": "1,086.9",
+    "2024": "1,323.7"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.2",
+   "note_title": "Revenue from contracts with customers",
+   "section": "Timing of recognition",
+   "label": "At a point in time",
+   "values": {
+    "2023": 241.6,
+    "2024": 182.9
+   },
+   "raw": {
+    "2023": "241.6",
+    "2024": "182.9"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.2",
+   "note_title": "Revenue from contracts with customers",
+   "section": "Timing of recognition",
+   "label": "Over time",
+   "values": {
+    "2023": 1955.5,
+    "2024": 2103.6
+   },
+   "raw": {
+    "2023": "1,955.5",
+    "2024": "2,103.6"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.2",
+   "note_title": "Revenue from contracts with customers",
+   "section": "Timing of recognition",
+   "label": "Revenue from contracts with customers",
+   "values": {
+    "2023": 2197.1,
+    "2024": 2286.5
+   },
+   "raw": {
+    "2023": "2,197.1",
+    "2024": "2,286.5"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.2",
+   "note_title": "Revenue from contracts with customers",
+   "section": "Other income not in scope of AASB 15",
+   "label": "Operating lease income",
+   "values": {
+    "2023": 0.8,
+    "2024": 1.1
+   },
+   "raw": {
+    "2023": "0.8",
+    "2024": "1.1"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.2",
+   "note_title": "Revenue from contracts with customers",
+   "section": "Other income not in scope of AASB 15",
+   "label": "Income from government grants (v)",
+   "values": {
+    "2023": 3.2,
+    "2024": 2.9
+   },
+   "raw": {
+    "2023": "3.2",
+    "2024": "2.9"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "B.2",
+   "note_title": "Revenue from contracts with customers",
+   "section": "Other income not in scope of AASB 15",
+   "label": "Total revenue",
+   "values": {
+    "2023": 2201.1,
+    "2024": 2290.5
+   },
+   "raw": {
+    "2023": "2,201.1",
+    "2024": "2,290.5"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation",
+   "label": "Profit before income tax",
+   "values": {
+    "2023": 327.7,
+    "2024": 344.4
+   },
+   "raw": {
+    "2023": "327.7",
+    "2024": "344.4"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation",
+   "label": "Tax at the Australian tax rate of 30.0% (2023: 30.0%)",
+   "values": {
+    "2023": 98.3,
+    "2024": 103.3
+   },
+   "raw": {
+    "2023": "98.3",
+    "2024": "103.3"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation > Tax effect of amounts which are not (taxable)/deductible in calculating taxable income",
+   "label": "Non-deductible impairment (Note C.1, C.2)",
+   "values": {
+    "2023": 4.3,
+    "2024": -0.5
+   },
+   "raw": {
+    "2023": "4.3",
+    "2024": "(0.5)"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation > Tax effect of amounts which are not (taxable)/deductible in calculating taxable income",
+   "label": "Other non-deductible expenses",
+   "values": {
+    "2023": 0.2,
+    "2024": 2.9
+   },
+   "raw": {
+    "2023": "0.2",
+    "2024": "2.9"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation > Tax effect of amounts which are not (taxable)/deductible in calculating taxable income",
+   "label": "Prior year under / over",
+   "values": {
+    "2023": 0.6,
+    "2024": 90.1
+   },
+   "raw": {
+    "2023": "0.6",
+    "2024": "90.1"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation > Tax effect of amounts which are not (taxable)/deductible in calculating taxable income",
+   "label": "Settlement of ATO Matters (ii)",
+   "values": {
+    "2023": 0,
+    "2024": 5
+   },
+   "raw": {
+    "2023": "-",
+    "2024": "5.0"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation > Tax effect of amounts which are not (taxable)/deductible in calculating taxable income",
+   "label": "Re-measurement of DTA (i)",
+   "values": {
+    "2023": -596.2,
+    "2024": 0
+   },
+   "raw": {
+    "2023": "(596.2)",
+    "2024": "-"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "(a) Effective tax rate reconciliation",
+   "label": "Income tax (benefit) / expense",
+   "values": {
+    "2023": -492.8,
+    "2024": 200.8
+   },
+   "raw": {
+    "2023": "(492.8)",
+    "2024": "200.8"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "Consists of:",
+   "label": "Current tax",
+   "values": {
+    "2023": 1,
+    "2024": -26
+   },
+   "raw": {
+    "2023": "1.0",
+    "2024": "(26.0)"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "Consists of:",
+   "label": "Prior year under/(over) provision - current tax",
+   "values": {
+    "2023": 0.6,
+    "2024": -14.2
+   },
+   "raw": {
+    "2023": "0.6",
+    "2024": "(14.2)"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "Consists of:",
+   "label": "Deferred tax",
+   "values": {
+    "2023": -512.3,
+    "2024": 131.7
+   },
+   "raw": {
+    "2023": "(512.3)",
+    "2024": "131.7"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "Consists of:",
+   "label": "Prior year (over)/under provision - deferred tax",
+   "values": {
+    "2023": 17.9,
+    "2024": 104.3
+   },
+   "raw": {
+    "2023": "17.9",
+    "2024": "104.3"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "Consists of:",
+   "label": "Settlement of ATO Matters (ii)",
+   "values": {
+    "2023": 0,
+    "2024": 5
+   },
+   "raw": {
+    "2023": "-",
+    "2024": "5.0"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "B.4",
+   "note_title": "Taxation",
+   "section": "Consists of:",
+   "label": "Income tax (benefit) / expense",
+   "values": {
+    "2023": -492.8,
+    "2024": 200.8
+   },
+   "raw": {
+    "2023": "(492.8)",
+    "2024": "200.8"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "C.1",
+   "note_title": "Property, plant and equipment",
+   "section": "Movement in carrying amount (P&L rows)",
+   "label": "Depreciation expense",
+   "values": {
+    "2023": -440.2,
+    "2024": -443.4
+   },
+   "raw": {
+    "2023": "(440.2)",
+    "2024": "(443.4)"
+   },
+   "bold": false,
+   "reference_template": "PL_5"
+  },
+  {
+   "note_no": "C.1",
+   "note_title": "Property, plant and equipment",
+   "section": "Movement in carrying amount (P&L rows)",
+   "label": "Reversal of impairment (i)",
+   "values": {
+    "2023": -0.3,
+    "2024": 0.3
+   },
+   "raw": {
+    "2023": "(0.3)",
+    "2024": "0.3"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "C.2",
+   "note_title": "Intangible assets",
+   "section": "Movement in carrying amount (P&L rows)",
+   "label": "Amortisation expense",
+   "values": {
+    "2023": -85,
+    "2024": -73.4
+   },
+   "raw": {
+    "2023": "(85.0)",
+    "2024": "(73.4)"
+   },
+   "bold": false,
+   "reference_template": "PL_5"
+  },
+  {
+   "note_no": "C.2",
+   "note_title": "Intangible assets",
+   "section": "Movement in carrying amount (P&L rows)",
+   "label": "Impairment (ii)",
+   "values": {
+    "2023": -12.3,
+    "2024": null
+   },
+   "raw": {
+    "2023": "(12.3)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "C.4",
+   "note_title": "Impairment of non-current assets",
+   "section": "Intangible assets with an indefinite life: carrying value",
+   "label": "Electricity distribution (distribution licence)",
+   "values": {
+    "2023": 117.2,
+    "2024": 117.2
+   },
+   "raw": {
+    "2023": "117.2",
+    "2024": "117.2"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "C.4",
+   "note_title": "Impairment of non-current assets",
+   "section": "Intangible assets with an indefinite life: carrying value",
+   "label": "Gas distribution (distribution licence)",
+   "values": {
+    "2023": 237.3,
+    "2024": 237.3
+   },
+   "raw": {
+    "2023": "237.3",
+    "2024": "237.3"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance income",
+   "label": "Interest income",
+   "values": {
+    "2023": 2.2,
+    "2024": 1.8
+   },
+   "raw": {
+    "2023": "2.2",
+    "2024": "1.8"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance income",
+   "label": "Lease interest income (i)",
+   "values": {
+    "2023": 25.6,
+    "2024": 35.7
+   },
+   "raw": {
+    "2023": "25.6",
+    "2024": "35.7"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance income",
+   "label": "Total finance income",
+   "values": {
+    "2023": 27.8,
+    "2024": 37.5
+   },
+   "raw": {
+    "2023": "27.8",
+    "2024": "37.5"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Interest expense",
+   "values": {
+    "2023": 455.2,
+    "2024": 484.9
+   },
+   "raw": {
+    "2023": "455.2",
+    "2024": "484.9"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Interest expense - leases",
+   "values": {
+    "2023": 2,
+    "2024": 2
+   },
+   "raw": {
+    "2023": "2.0",
+    "2024": "2.0"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Other finance charges - cash",
+   "values": {
+    "2023": 6.1,
+    "2024": 6.1
+   },
+   "raw": {
+    "2023": "6.1",
+    "2024": "6.1"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Other finance charges - non-cash",
+   "values": {
+    "2023": 15.1,
+    "2024": 1.5
+   },
+   "raw": {
+    "2023": "15.1",
+    "2024": "1.5"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "(Gain) / loss on fair value hedges",
+   "values": {
+    "2023": 7,
+    "2024": 4.2
+   },
+   "raw": {
+    "2023": "7.0",
+    "2024": "4.2"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "(Gain) / loss on transactions not in a hedge relationship",
+   "values": {
+    "2023": 1,
+    "2024": 0.2
+   },
+   "raw": {
+    "2023": "1.0",
+    "2024": "0.2"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "(Gain) / loss on hedge ineffectiveness",
+   "values": {
+    "2023": 0,
+    "2024": -8
+   },
+   "raw": {
+    "2023": "-",
+    "2024": "(8.0)"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Unwind of discount on provisions",
+   "values": {
+    "2023": 1.1,
+    "2024": 2.8
+   },
+   "raw": {
+    "2023": "1.1",
+    "2024": "2.8"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Defined benefit net interest income",
+   "values": {
+    "2023": -3.4,
+    "2024": -3.2
+   },
+   "raw": {
+    "2023": "(3.4)",
+    "2024": "(3.2)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Capitalised finance charges (iii)",
+   "values": {
+    "2023": -28.9,
+    "2024": -39.6
+   },
+   "raw": {
+    "2023": "(28.9)",
+    "2024": "(39.6)"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Total finance costs",
+   "values": {
+    "2023": 455.2,
+    "2024": 450.9
+   },
+   "raw": {
+    "2023": "455.2",
+    "2024": "450.9"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "D.4",
+   "note_title": "Net finance costs",
+   "section": "Finance costs (ii)",
+   "label": "Net finance costs",
+   "values": {
+    "2023": 427.4,
+    "2024": 413.4
+   },
+   "raw": {
+    "2023": "427.4",
+    "2024": "413.4"
+   },
+   "bold": true,
+   "reference_template": null
+  }
+ ]
+}
