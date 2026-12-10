@@ -24,11 +24,14 @@ import json
 import math
 import re
 import sqlite3
-from collections import Counter
+import threading
+import time
+from collections import Counter, OrderedDict
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Literal, Optional, Protocol
+from collections.abc import MutableMapping
+from typing import Iterator, Literal, Optional, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 
@@ -48,6 +51,7 @@ DEFAULT_TEMPLATES_DB = Path("db/templates.db")
 class Method(str, Enum):
     APPROVED = "approved"       # label already confirmed for this company
     CACHE = "cache"
+    SHARED = "shared_in_flight" # identical line already being classified; reused its answer
     QUICK = "quick_accept"      # embedding shortlist, no LLM call
     LLM = "llm"
     CATCH_ALL = "catch_all"     # low confidence / unusable answer
@@ -200,33 +204,62 @@ class LLMClient(Protocol):
 
 
 class OpenAICompatClient:
-    """Local Qwen3.5-4B behind any OpenAI-compatible server (vLLM, llama.cpp server, Ollama).
+    """Qwen behind any OpenAI-compatible server: llama.cpp `llama-server`, vLLM or Ollama.
 
-    Temperature 0, thinking off, output constrained by the JSON schema (guided decoding).
-    Point `base_url` at the local server, e.g. http://localhost:8000/v1 (vLLM).
+    The server owns the model (loaded once, shared by all callers) and may decode several
+    requests at once (llama-server `--parallel N`, vLLM continuous batching), so this client
+    takes no lock: concurrent callers really run in parallel on the server.
+
+    Temperature 0, thinking off, reply constrained by the JSON schema (guided decoding).
+    One pooled HTTP connection set is reused across requests (thread-safe).
+    `base_url` is the OpenAI-style root, e.g. http://127.0.0.1:8080/v1 (llama.cpp default port).
     """
 
-    def __init__(self, base_url: str = "http://localhost:8000/v1",
-                 model: str = "Qwen/Qwen3.5-4B-Instruct", adapter: str = "none",
-                 timeout: float = 120.0, api_key: str = "local") -> None:
+    def __init__(self, base_url: str = "http://127.0.0.1:8080/v1",
+                 model: str = "qwen2.5-1.5b-instruct-q4_k_m", adapter: str = "none",
+                 timeout: float = 120.0, api_key: str = "local", max_tokens: int = 200,
+                 max_connections: int = 32) -> None:
         self.base_url, self.model, self.adapter = base_url.rstrip("/"), model, adapter
-        self.timeout, self.api_key = timeout, api_key
+        self.timeout, self.api_key, self.max_tokens = timeout, api_key, max_tokens
+        self.max_connections = max_connections
+        self._http = None
+        self._http_lock = threading.Lock()
+
+    def _client(self):
+        if self._http is None:
+            import httpx
+            with self._http_lock:
+                if self._http is None:
+                    self._http = httpx.Client(
+                        timeout=self.timeout, headers={"Authorization": f"Bearer {self.api_key}"},
+                        limits=httpx.Limits(max_connections=self.max_connections,
+                                            max_keepalive_connections=self.max_connections))
+        return self._http
+
+    def healthy(self) -> bool:
+        """True when the server is up and its model is loaded (llama-server and vLLM: /health)."""
+        root = self.base_url.removesuffix("/v1")
+        try:
+            r = self._client().get(f"{root}/health", timeout=5)
+            if r.status_code == 404:                       # servers without /health (e.g. Ollama)
+                r = self._client().get(f"{self.base_url}/models", timeout=5)
+            return r.status_code == 200
+        except Exception:
+            return False
 
     def complete(self, system: str, user: str, schema: dict) -> str:
-        import httpx
         body = {
             "model": self.model,
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
             "temperature": 0,
-            "max_tokens": 200,
+            "max_tokens": self.max_tokens,
             "response_format": {"type": "json_schema",
                                 "json_schema": {"name": "template_answer", "schema": schema,
                                                 "strict": True}},
-            "chat_template_kwargs": {"enable_thinking": False},   # Qwen: thinking off
+            "chat_template_kwargs": {"enable_thinking": False},   # Qwen3: thinking off
         }
-        r = httpx.post(f"{self.base_url}/chat/completions", json=body, timeout=self.timeout,
-                       headers={"Authorization": f"Bearer {self.api_key}"})
+        r = self._client().post(f"{self.base_url}/chat/completions", json=body)
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]
 
@@ -252,14 +285,37 @@ class HFTransformersClient:
         self.cache_dir, self.load_in_4bit, self.max_new_tokens = cache_dir, load_in_4bit, max_new_tokens
         self._device = device
         self._tok = self._lm = self._enf_data = None
+        self._lock = threading.RLock()      # one generation at a time; model is not thread-safe
+        self.load_count = 0                 # how many times the weights were loaded (should stay 1)
 
     @property
     def device(self) -> str:
         return self._device or ("cuda" if _cuda_available() else "cpu")
 
-    def _load(self) -> None:
-        if self._lm is not None:
-            return
+    @property
+    def is_loaded(self) -> bool:
+        return self._lm is not None and self._enf_data is not None
+
+    def load(self) -> None:
+        """Load weights and build the JSON-enforcer vocabulary once. Idempotent and thread-safe.
+
+        A service calls this at startup so no request ever pays the load time.
+        """
+        with self._lock:
+            if self._lm is None:
+                self._load_weights()
+                self.load_count += 1
+            if self._enf_data is None:
+                self._enforcer_data()
+
+    def warmup(self, system: str, user: str, schema: dict) -> float:
+        """Run one throw-away generation so the first real request is not slower; returns seconds."""
+        import time
+        t = time.perf_counter()
+        self.complete(system, user, schema)
+        return time.perf_counter() - t
+
+    def _load_weights(self) -> None:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         kw: dict = {"cache_dir": self.cache_dir}
@@ -298,10 +354,14 @@ class HFTransformersClient:
         return self._enf_data
 
     def complete(self, system: str, user: str, schema: dict) -> str:
+        with self._lock:                # serialise generation; callers queue here
+            return self._generate(system, user, schema)
+
+    def _generate(self, system: str, user: str, schema: dict) -> str:
         import torch
         from lmformatenforcer import JsonSchemaParser
         from lmformatenforcer.tokenenforcer import TokenEnforcer
-        self._load()
+        self.load()                     # no-op once loaded
         prompt = self._tok.apply_chat_template(
             [{"role": "system", "content": system}, {"role": "user", "content": user}],
             tokenize=False, add_generation_prompt=True, enable_thinking=False)
@@ -360,6 +420,87 @@ def enriched_query(ctx: LineContext) -> str:
                                   ctx.parent_label) if p)
 
 
+class LRUCache(MutableMapping):
+    """Thread-safe in-memory answer cache: bounded (least recently used evicted) with optional expiry.
+
+    Behaves like a dict, so `TemplateClassifier(cache=...)` accepts it or a plain dict. Hit, miss
+    and eviction counts feed the service metrics. This is per process: workers and replicas do
+    not share it (a shared store such as Redis or PostgreSQL would implement the same mapping).
+    """
+
+    def __init__(self, maxsize: int = 10_000, ttl_s: float = 0.0) -> None:
+        if maxsize < 1:
+            raise ValueError("maxsize must be at least 1")
+        self.maxsize, self.ttl_s = maxsize, ttl_s            # ttl_s 0 = entries never expire
+        self._data: "OrderedDict[str, tuple[float, Assignment]]" = OrderedDict()
+        self._lock = threading.Lock()
+        self.hits = self.misses = self.evictions = self.expired = 0
+
+    def get(self, key, default=None):
+        with self._lock:
+            item = self._data.get(key)
+            if item is not None and self.ttl_s and time.monotonic() - item[0] > self.ttl_s:
+                del self._data[key]
+                self.expired += 1
+                item = None
+            if item is None:
+                self.misses += 1
+                return default
+            self._data.move_to_end(key)                       # most recently used
+            self.hits += 1
+            return item[1]
+
+    def __getitem__(self, key):
+        value = self.get(key, _MISSING)
+        if value is _MISSING:
+            raise KeyError(key)
+        return value
+
+    def __setitem__(self, key, value) -> None:
+        with self._lock:
+            self._data[key] = (time.monotonic(), value)
+            self._data.move_to_end(key)
+            while len(self._data) > self.maxsize:
+                self._data.popitem(last=False)                # drop the least recently used
+                self.evictions += 1
+
+    def __delitem__(self, key) -> None:
+        with self._lock:
+            del self._data[key]
+
+    def __contains__(self, key) -> bool:                      # does not count as a hit or a miss
+        with self._lock:
+            return key in self._data
+
+    def __iter__(self) -> Iterator[str]:
+        with self._lock:
+            return iter(list(self._data))
+
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._data)
+
+    def stats(self) -> dict:
+        with self._lock:
+            looked = self.hits + self.misses
+            return {"entries": len(self._data), "max_entries": self.maxsize, "ttl_s": self.ttl_s,
+                    "hits": self.hits, "misses": self.misses, "evictions": self.evictions,
+                    "expired": self.expired,
+                    "hit_rate": round(self.hits / looked, 4) if looked else None}
+
+
+_MISSING = object()
+
+
+class _Flight:
+    """An in-progress model call that identical concurrent requests can wait on."""
+    __slots__ = ("event", "result")
+
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self.result: Optional[Assignment] = None
+
+
 @dataclass
 class TemplateClassifier:
     templates: list[Template]
@@ -369,10 +510,13 @@ class TemplateClassifier:
     margin: float = QUICK_ACCEPT_MARGIN
     threshold: float = CONFIDENCE_THRESHOLD
     use_quick_accept: bool = True
-    cache: dict[str, Assignment] = field(default_factory=dict)
+    cache: MutableMapping = field(default_factory=LRUCache)   # LRUCache, or any dict-like store
     approved: dict[tuple[str, str, str], str] = field(default_factory=dict)
     llm_calls: int = 0
     last_error: str = ""          # why the last LLM answer was unusable (for the run bundle)
+    # single-flight: identical lines arriving while one is already being classified wait for it
+    _flight_lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
+    _inflight: dict = field(default_factory=dict, init=False, repr=False)
 
     def __post_init__(self) -> None:
         tables = {t.statement_type for t in self.templates}
@@ -402,8 +546,9 @@ class TemplateClassifier:
         if hit:
             return self._done(hit, 1.0, Method.APPROVED, "label approved for this company", steps)
         key = self.cache_key(ctx)
-        if key in self.cache:
-            return self.cache[key].model_copy(update={"method": Method.CACHE, "steps": steps})
+        cached = self.cache.get(key)
+        if cached is not None:
+            return cached.model_copy(update={"method": Method.CACHE, "steps": steps})
 
         steps.append("3:shortlist")                                     # step 3
         ranked = sorted(zip(self.allowed_ids, self.embedder.similarities(enriched_query(ctx))),
@@ -418,22 +563,56 @@ class TemplateClassifier:
                 self.cache[key] = a
                 return a
 
+        flight, leader = self._join_flight(key)
+        if not leader:                                                  # same line already in progress
+            flight.event.wait()
+            if flight.result is not None:
+                return flight.result.model_copy(
+                    update={"method": Method.SHARED, "steps": steps + ["5:shared_in_flight"]})
+            # the leader produced nothing (should not happen): classify it ourselves
+        a: Optional[Assignment] = None
+        try:
+            a = self._llm_steps(ctx, key, steps)
+        finally:
+            if leader:
+                self._leave_flight(key, flight, a)        # waiters get it even when it is not cached
+        return a
+
+    def _llm_steps(self, ctx: LineContext, key: str, steps: list[str]) -> Assignment:
         steps.append("5:llm")                                           # step 5
         a = self._ask_llm(ctx, steps)
+        model_answered = a is not None
 
         steps.append("6:catch_all")                                     # step 6
         if a is None or a.confidence < self.threshold:
             a = self._catch_all(a, steps)
         assert len(steps) <= MAX_STEPS, "agent exceeded its fixed sequence"   # CL-09
         a = a.model_copy(update={"steps": list(steps)})
-        self.cache[key] = a
+        if model_answered:       # a model failure may be transient: never cache it, retry next time
+            self.cache[key] = a
         return a
 
+    def _join_flight(self, key: str):
+        """First caller for a key becomes the leader; later callers get the same flight to wait on."""
+        with self._flight_lock:
+            flight = self._inflight.get(key)
+            if flight is None:
+                flight = self._inflight[key] = _Flight()
+                return flight, True
+            return flight, False
+
+    def _leave_flight(self, key: str, flight: "_Flight", result: Optional[Assignment]) -> None:
+        with self._flight_lock:
+            self._inflight.pop(key, None)
+        flight.result = result
+        flight.event.set()
+
     def classify_batch(self, contexts: list[LineContext]) -> BatchResult:
-        before = self.llm_calls
         out = [self.classify(c) for c in contexts]
         status = RunStatus.NEEDS_REVIEW if any(a.needs_review for a in out) else RunStatus.OK
-        return BatchResult(assignments=out, status=status, llm_calls=self.llm_calls - before)
+        # counted from the results, not a shared counter, so it stays right under concurrent requests
+        return BatchResult(assignments=out, status=status,
+                           llm_calls=sum(a.method == Method.LLM for a in out))
 
     def cache_key(self, ctx: LineContext) -> str:
         """Normalised text + full context + company + industry + model + adapter + catalogue (CL-04/05)."""
@@ -451,7 +630,7 @@ class TemplateClassifier:
         try:
             raw = self.llm.complete(SYSTEM_PROMPT, build_user_prompt(ctx, self.templates), schema)
             ans = self.answer_model.model_validate_json(raw)   # CL-01 / CL-08: strict validation
-        except (ValidationError, ValueError, KeyError, OSError) as exc:
+        except Exception as exc:        # any failure at the model boundary -> flagged catch-all
             self.last_error = f"{type(exc).__name__}: {str(exc)[:120]}"
             return None
         return self._done(ans.template_id, ans.confidence, Method.LLM, ans.reason, steps)

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import sys
 from pathlib import Path
 
@@ -26,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from utilities.classifier import (CATCH_ALL, MAX_STEPS, HFTransformersClient, LexicalEmbedder,  # noqa: E402
-                                  LineContext, Method, OpenAICompatClient, RunStatus, Template,
+                                  LineContext, LRUCache, Method, OpenAICompatClient, RunStatus, Template,
                                   TemplateClassifier, build_answer_model, build_user_prompt)
 
 # =========================================================================== 1. test doubles
@@ -132,7 +133,7 @@ def test_cl02_same_line_twice_gives_same_answer():
 def test_cl02_fresh_agents_agree_and_use_temperature_zero(monkeypatch):
     sent = {}
 
-    def fake_post(url, json=None, **kw):
+    def fake_post(self, url, json=None, **kw):
         sent.update(json)
         class R:
             def raise_for_status(self): pass
@@ -141,7 +142,7 @@ def test_cl02_fresh_agents_agree_and_use_temperature_zero(monkeypatch):
 
     answer_json = json.dumps(answer("PL_7"))
     import httpx
-    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
     clients = [OpenAICompatClient(base_url="http://x/v1") for _ in range(2)]
     results = [TemplateClassifier(catalogue("PL"), c).classify(AMBIGUOUS) for c in clients]
     assert results[0].template_id == results[1].template_id
@@ -281,13 +282,13 @@ def test_cl08_thinking_is_off_in_the_request(monkeypatch):
     sent = {}
     import httpx
 
-    def fake_post(url, json=None, **kw):
+    def fake_post(self, url, json=None, **kw):
         sent.update(json)
         class R:
             def raise_for_status(self): pass
             def json(self): return {"choices": [{"message": {"content": '{"template_id":"PL_7","confidence":0.9,"reason":"x"}'}}]}
         return R()
-    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
     TemplateClassifier(catalogue("PL"), OpenAICompatClient()).classify(AMBIGUOUS)
     assert sent["chat_template_kwargs"] == {"enable_thinking": False}
 
@@ -317,6 +318,228 @@ def test_cl09_steps_run_in_order():
     clf, _ = make(answer("PL_7"))
     a = clf.classify(AMBIGUOUS)
     assert a.steps == ["1:context", "2:fast_path", "3:shortlist", "4:quick_accept", "5:llm", "6:catch_all"]
+
+
+# =========================================================================== single-flight (concurrent duplicates)
+def _slow_reply(delay, reply=None):
+    reply = reply or answer("PL_7")
+
+    def f(_prompt):
+        time.sleep(delay)
+        return reply
+    return f
+
+
+def _burst(clf, ctxs):
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(len(ctxs)) as ex:
+        return list(ex.map(clf.classify, ctxs))
+
+
+def test_identical_concurrent_lines_share_one_model_call():
+    clf, llm = make(_slow_reply(0.3))
+    out = _burst(clf, [AMBIGUOUS] * 8)
+    assert len(llm.calls) == 1                                   # not 8
+    assert {a.template_id for a in out} == {"PL_7"}
+    methods = sorted(a.method.value for a in out)
+    assert methods.count("llm") == 1 and methods.count("shared_in_flight") == 7
+
+
+def test_shared_answers_are_complete_and_within_the_step_limit():
+    clf, _ = make(_slow_reply(0.2))
+    out = _burst(clf, [AMBIGUOUS] * 4)
+    for a in out:
+        assert a.template_id == "PL_7" and a.confidence == 0.95
+        assert len([x for x in a.steps if x[0].isdigit()]) <= MAX_STEPS
+    assert any(a.steps[-1] == "5:shared_in_flight" for a in out)
+
+
+def test_different_lines_are_not_merged():
+    clf, llm = make(_slow_reply(0.2))
+    lines = [AMBIGUOUS.model_copy(update={"label": f"Unclear line {i}"}) for i in range(4)]
+    _burst(clf, lines)
+    assert len(llm.calls) == 4
+
+
+def test_same_text_for_a_different_company_is_not_merged():
+    clf, llm = make(_slow_reply(0.2))
+    _burst(clf, [AMBIGUOUS, AMBIGUOUS.model_copy(update={"company": "Other Pty Ltd"})])
+    assert len(llm.calls) == 2
+
+
+def test_after_the_flight_ends_later_requests_hit_the_cache():
+    clf, llm = make(_slow_reply(0.1))
+    _burst(clf, [AMBIGUOUS] * 3)
+    assert clf.classify(AMBIGUOUS).method == Method.CACHE
+    assert len(llm.calls) == 1 and clf._inflight == {}           # nothing left registered
+
+
+def test_failed_model_call_is_shared_too_and_does_not_hang_waiters():
+    def failing(_prompt):
+        time.sleep(0.2)
+        return "not json"
+    clf, llm = make(failing)
+    out = _burst(clf, [AMBIGUOUS] * 5)
+    assert len(llm.calls) == 1
+    assert all(a.template_id == "PL_6" and a.needs_review for a in out)
+    assert clf._inflight == {}
+
+
+def test_low_confidence_answer_is_shared_as_catch_all():
+    clf, llm = make(_slow_reply(0.2, answer("PL_7", conf=0.3)))
+    out = _burst(clf, [AMBIGUOUS] * 4)
+    assert len(llm.calls) == 1 and all(a.template_id == "PL_6" for a in out)
+
+
+# =========================================================================== answer cache
+def _a(tid="PL_7"):
+    from utilities.classifier import Assignment
+    return Assignment(template_id=tid, confidence=0.9, method=Method.LLM)
+
+
+def test_lru_cache_is_bounded_and_evicts_least_recently_used():
+    c = LRUCache(maxsize=3)
+    for k in "abc":
+        c[k] = _a()
+    assert c.get("a") is not None                       # touch a: b is now the oldest
+    c["d"] = _a()
+    assert "b" not in c and {"a", "c", "d"} == set(c) and len(c) == 3
+    assert c.stats()["evictions"] == 1
+
+
+def test_lru_cache_counts_hits_and_misses_but_contains_does_not():
+    c = LRUCache(maxsize=10)
+    c["x"] = _a()
+    assert "x" in c and "y" not in c                    # membership checks are not lookups
+    c.get("x"); c.get("x"); c.get("y")
+    st = c.stats()
+    assert (st["hits"], st["misses"]) == (2, 1) and st["hit_rate"] == round(2 / 3, 4)
+
+
+def test_lru_cache_entries_expire_after_ttl():
+    c = LRUCache(maxsize=10, ttl_s=0.15)
+    c["x"] = _a()
+    assert c.get("x") is not None
+    time.sleep(0.25)
+    assert c.get("x") is None and c.stats()["expired"] == 1 and len(c) == 0
+
+
+def test_lru_cache_is_thread_safe_under_concurrent_use():
+    from concurrent.futures import ThreadPoolExecutor
+    c = LRUCache(maxsize=50)
+
+    def work(i):
+        for j in range(200):
+            c[f"k{(i * 7 + j) % 120}"] = _a()
+            c.get(f"k{j % 120}")
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(work, range(8)))
+    assert len(c) <= 50
+    assert c.stats()["hits"] + c.stats()["misses"] == 8 * 200
+
+
+def test_lru_cache_rejects_a_size_below_one():
+    with pytest.raises(ValueError):
+        LRUCache(maxsize=0)
+
+
+def test_classifier_uses_a_bounded_cache_by_default():
+    clf, _ = make(answer("PL_7"))
+    assert isinstance(clf.cache, LRUCache)
+
+
+def test_repeated_query_is_served_from_cache_and_counted():
+    clf, llm = make(answer("PL_7"))
+    clf.classify(AMBIGUOUS); clf.classify(AMBIGUOUS); clf.classify(AMBIGUOUS)
+    assert len(llm.calls) == 1
+    st = clf.cache.stats()
+    assert st["hits"] == 2 and st["entries"] == 1
+
+
+def test_small_cache_evicts_old_answers_so_they_are_asked_again():
+    clf, llm = make(answer("PL_7"), cache=LRUCache(maxsize=2))
+    lines = [AMBIGUOUS.model_copy(update={"label": f"Unclear {i}"}) for i in range(3)]
+    for l in lines:
+        clf.classify(l)
+    clf.classify(lines[0])                              # was evicted, so the model is asked again
+    assert len(llm.calls) == 4
+
+
+def test_a_model_failure_is_not_cached_so_the_next_request_retries():
+    replies = iter(["not json", json.dumps(answer("PL_7"))])
+    llm = ScriptedLLM(lambda _p: next(replies))
+    clf = TemplateClassifier(catalogue("PL"), llm)
+    first = clf.classify(AMBIGUOUS)
+    assert first.method == Method.CATCH_ALL and clf.cache_key(AMBIGUOUS) not in clf.cache
+    second = clf.classify(AMBIGUOUS)                    # server "recovered"
+    assert second.method == Method.LLM and second.template_id == "PL_7"
+    assert len(llm.calls) == 2
+
+
+def test_a_low_confidence_answer_is_cached_because_it_is_deterministic():
+    clf, llm = make(answer("PL_7", conf=0.3))
+    clf.classify(AMBIGUOUS); again = clf.classify(AMBIGUOUS)
+    assert len(llm.calls) == 1 and again.method == Method.CACHE and again.needs_review
+
+
+# =========================================================================== server client (llama.cpp)
+def test_server_down_is_contained_with_the_real_http_client():
+    """Connection refused must fall back to the flagged catch-all, never raise (httpx errors are not OSError)."""
+    clf = TemplateClassifier(catalogue("PL"), OpenAICompatClient("http://127.0.0.1:9/v1", timeout=2))
+    a = clf.classify(AMBIGUOUS)
+    assert (a.method, a.needs_review, a.template_id) == (Method.CATCH_ALL, True, "PL_6")
+    assert "Connect" in clf.last_error            # ConnectError or ConnectTimeout
+
+
+def test_server_client_reuses_one_pooled_connection_set():
+    c = OpenAICompatClient("http://127.0.0.1:9/v1")
+    assert c._client() is c._client()
+
+
+def test_server_client_health_check(monkeypatch):
+    import httpx
+    seen = []
+
+    class R:
+        def __init__(self, code): self.status_code = code
+
+    def fake_get(self, url, **kw):
+        seen.append(url)
+        return R({"http://h:8080/health": 200}.get(url, 404))
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+    assert OpenAICompatClient("http://h:8080/v1").healthy() is True
+    assert seen == ["http://h:8080/health"]           # /health is at the server root, not under /v1
+    assert OpenAICompatClient("http://down:1/v1").healthy() is False
+
+
+def test_server_client_health_falls_back_to_models_endpoint(monkeypatch):
+    import httpx
+
+    class R:
+        def __init__(self, code): self.status_code = code
+
+    monkeypatch.setattr(httpx.Client, "get", lambda self, url, **kw: R(200 if url.endswith("/models") else 404))
+    assert OpenAICompatClient("http://ollama:11434/v1").healthy() is True
+
+
+def test_server_client_unhealthy_when_server_unreachable():
+    assert OpenAICompatClient("http://127.0.0.1:9/v1").healthy() is False
+
+
+def test_server_client_sends_json_schema_and_token_limit(monkeypatch):
+    import httpx
+    sent = {}
+
+    def fake_post(self, url, json=None, **kw):
+        sent.update(json, url=url)
+        class Rsp:
+            def raise_for_status(self): pass
+            def json(self): return {"choices": [{"message": {"content": '{"template_id":"PL_7","confidence":0.9,"reason":"x"}'}}]}
+        return Rsp()
+    monkeypatch.setattr(httpx.Client, "post", fake_post)
+    TemplateClassifier(catalogue("PL"), OpenAICompatClient("http://h:8080/v1", max_tokens=77)).classify(AMBIGUOUS)
+    assert sent["url"] == "http://h:8080/v1/chat/completions" and sent["max_tokens"] == 77
+    assert sent["response_format"]["json_schema"]["schema"]["properties"]["template_id"]["enum"][0] == "PL_1"
 
 
 # =========================================================================== 3. PL / BS switch
