@@ -46,6 +46,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from services.metrics import Metrics
+from services.tracking import Tracker, llama_slots_fn
 from utilities.classifier import (SYSTEM_PROMPT, Assignment, BatchResult, HFTransformersClient,
                                   LineContext, LLMClient, LRUCache, OpenAICompatClient,
                                   TemplateClassifier, build_user_prompt, load_templates)
@@ -73,6 +74,14 @@ class Settings(BaseSettings):
     max_queue: int = Field(32, ge=1)                  # in-flight requests per API process before 503
     cache_max_entries: int = Field(10_000, ge=1)      # answer cache size (least recently used evicted)
     cache_ttl_s: float = Field(0.0, ge=0)             # answer cache expiry in seconds; 0 = never expire
+    # MLflow tracking (services/tracking.py). Off unless a tracking URI is set.
+    mlflow_tracking_uri: Optional[str] = None         # e.g. sqlite:///mlflow.db or http://host:5000
+    mlflow_experiment: str = "template-classifier"
+    mlflow_run_name: Optional[str] = None
+    mlflow_flush_s: float = Field(10.0, gt=0)         # how often buffered requests and metrics are uploaded
+    mlflow_log_text: bool = True                      # False: log hashes instead of the requested text
+    mlflow_sample_rate: float = Field(1.0, ge=0, le=1)  # share of accepted requests logged (rejections always are)
+    api_workers: int = Field(1, ge=1)                 # how many uvicorn workers you started (logged only)
     request_timeout_s: float = Field(180.0, gt=0)     # per request, then 504
     max_batch: int = Field(200, ge=1)
 
@@ -110,8 +119,40 @@ def build_llm(s: Settings) -> LLMClient:
     return HFTransformersClient(s.model, s.adapter, s.cache_dir, load_in_4bit=s.load_in_4bit)
 
 
-def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -> FastAPI:
-    """`llm` lets tests inject a stand-in; production leaves it None."""
+class Rejected(HTTPException):
+    """A request refused before or during classification; `reason` feeds the metrics and MLflow."""
+
+    def __init__(self, status_code: int, detail: str, reason: str, headers: dict | None = None) -> None:
+        super().__init__(status_code, detail, headers=headers)
+        self.reason = reason
+
+
+def build_tracker(s: Settings, model, classifiers: dict, metrics: Metrics, cache) -> Tracker:
+    slots_fn = llama_slots_fn(s.llm_url) if s.backend == "server" and s.llm_url else None
+    slots = slots_fn() if slots_fn else None
+    params = {
+        "model": s.model, "adapter": s.adapter, "backend": s.backend, "llm_url": s.llm_url,
+        "model_slots": slots["slots_total"] if slots else None,
+        "queue_limit": s.max_queue, "request_timeout_s": s.request_timeout_s, "llm_timeout_s": s.llm_timeout_s,
+        "max_batch": s.max_batch, "use_quick_accept": s.use_quick_accept,
+        "cache_max_entries": s.cache_max_entries, "cache_ttl_s": s.cache_ttl_s,
+        "api_workers_configured": s.api_workers, "api_pid": os.getpid(),
+        "catalogue_PL": classifiers["PL"].version, "catalogue_BS": classifiers["BS"].version,
+        "confidence_threshold": classifiers["PL"].threshold, "quick_accept_tau": classifiers["PL"].tau,
+        "quick_accept_margin": classifiers["PL"].margin,
+        "track_text": s.mlflow_log_text, "track_sample_rate": s.mlflow_sample_rate,
+        "track_flush_s": s.mlflow_flush_s,
+    }
+    templates = [t.model_dump() for c in classifiers.values() for t in c.templates]
+    return Tracker(s.mlflow_tracking_uri, s.mlflow_experiment, s.mlflow_run_name, flush_s=s.mlflow_flush_s,
+                   log_text=s.mlflow_log_text, sample_rate=s.mlflow_sample_rate, params=params,
+                   snapshot_fn=lambda: metrics.snapshot(cache.stats()), slots_fn=slots_fn,
+                   system_prompt=SYSTEM_PROMPT, templates=templates)
+
+
+def create_app(settings: Settings | None = None, llm: LLMClient | None = None,
+               tracker: Tracker | None = None) -> FastAPI:
+    """`llm` and `tracker` let tests inject stand-ins; production leaves them None."""
     s = settings or Settings()
 
     @asynccontextmanager
@@ -146,13 +187,28 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         app.state.llm, app.state.classifiers, app.state.settings = model, classifiers, s
         app.state.cache = cache
         app.state.started = time.time()
+        tr = tracker
+        if tr is None and s.mlflow_tracking_uri:
+            tr = build_tracker(s, model, classifiers, metrics, cache)
+        if tr is not None:
+            if tr.snapshot_fn is None:                    # an injected tracker still reports the service metrics
+                tr.snapshot_fn = lambda: metrics.snapshot(cache.stats())
+            try:
+                await run_in_threadpool(tr.start)         # may do disk or network I/O
+            except Exception as exc:                      # noqa: BLE001  (tracking must not stop the service)
+                log.warning("MLflow tracking disabled, could not start: %s: %s", type(exc).__name__, exc)
+                tr = None
+        app.state.tracker = tr
         app.state.ready = True
         log.info("ready in %.1fs", time.perf_counter() - t0)
         yield
         app.state.ready = False
+        if tr is not None:
+            await run_in_threadpool(tr.stop)              # flush the last requests, close the run
 
     app = FastAPI(title="Template classifier (D3)", version="1.0", lifespan=lifespan)
     app.state.ready = False
+    app.state.tracker = None
     metrics = app.state.metrics = Metrics(queue_limit=s.max_queue)
 
     @app.middleware("http")
@@ -197,6 +253,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
             "uptime_s": round(time.time() - app.state.started, 1),
             "inflight": metrics.inflight, "queue_limit": s.max_queue,
             "cache": app.state.cache.stats(),
+            "tracking": app.state.tracker.status() if app.state.tracker else None,
         }
 
     @app.get("/v1/stats")
@@ -214,25 +271,38 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     async def classify(line: LineContext, request: Request):
         t = time.perf_counter()
         clf = app.state.classifiers[line.table] if app.state.ready else None
-        a = await _run(lambda: _need(clf).classify(line), request.state.request_id)
+        try:
+            a = await _run(lambda: _need(clf).classify(line), request.state.request_id)
+        except HTTPException as exc:
+            _track(request, "/v1/classify", line, None, exc.status_code, _ms(t), getattr(exc, "reason", None))
+            raise
         metrics.answers([a])
-        return ClassifyResponse(request_id=request.state.request_id, assignment=a,
-                                latency_ms=round((time.perf_counter() - t) * 1000, 1))
+        latency = _ms(t)
+        _track(request, "/v1/classify", line, a, 200, latency)
+        return ClassifyResponse(request_id=request.state.request_id, assignment=a, latency_ms=latency)
 
     @app.post("/v1/classify/batch", response_model=BatchResponse)
     async def classify_batch(body: BatchRequest, request: Request):
         if len(body.lines) > s.max_batch:
             metrics.reject("too_large")
-            raise HTTPException(413, f"batch larger than {s.max_batch} lines")
+            raise Rejected(413, f"batch larger than {s.max_batch} lines", "too_large")
         tables = {l.table for l in body.lines}
         if len(tables) != 1:
             raise HTTPException(422, "a batch must contain lines of one table")
         t = time.perf_counter()
         clf = app.state.classifiers[tables.pop()] if app.state.ready else None
-        r = await _run(lambda: _need(clf).classify_batch(body.lines), request.state.request_id)
+        try:
+            r = await _run(lambda: _need(clf).classify_batch(body.lines), request.state.request_id)
+        except HTTPException as exc:
+            for i, line in enumerate(body.lines):
+                _track(request, "/v1/classify/batch", line, None, exc.status_code, _ms(t),
+                       getattr(exc, "reason", None), i)
+            raise
         metrics.answers(r.assignments)
-        return BatchResponse(request_id=request.state.request_id, result=r,
-                             latency_ms=round((time.perf_counter() - t) * 1000, 1))
+        latency = _ms(t)
+        for i, (line, a) in enumerate(zip(body.lines, r.assignments)):
+            _track(request, "/v1/classify/batch", line, a, 200, latency, None, i)
+        return BatchResponse(request_id=request.state.request_id, result=r, latency_ms=latency)
 
     @app.post("/v1/approve", status_code=204)
     async def approve(body: ApproveRequest):
@@ -243,6 +313,19 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
             raise HTTPException(422, str(exc))
 
     # -- helpers -----------------------------------------------------------------------
+    def _ms(t0: float) -> float:
+        return round((time.perf_counter() - t0) * 1000, 1)
+
+    def _track(request, endpoint, line, assignment, status, latency_ms, reason=None, batch_index=None):
+        """Hand one request to MLflow tracking (a queue put; never blocks the request)."""
+        tr = getattr(app.state, "tracker", None)
+        if tr is None:
+            return
+        tr.record(request_id=request.state.request_id, endpoint=endpoint, status=status,
+                  rejected_reason=reason, line=line.model_dump(),
+                  assignment=assignment.model_dump(mode="json") if assignment is not None else None,
+                  latency_ms=latency_ms, batch_index=batch_index, in_flight=metrics.inflight)
+
     def _cache_stats():
         cache = getattr(app.state, "cache", None)
         return cache.stats() if cache is not None else None
@@ -250,7 +333,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     def _require_ready() -> None:
         if not app.state.ready:
             metrics.reject("not_ready")
-            raise HTTPException(503, "model is still loading", headers={"Retry-After": "5"})
+            raise Rejected(503, "model is still loading", "not_ready", {"Retry-After": "5"})
 
     def _need(clf):
         if clf is None:
@@ -263,13 +346,13 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         if not metrics.try_admit(s.max_queue):
             metrics.reject("queue_full")
             log.warning("rejected rid=%s reason=queue_full in_flight=%d limit=%d", rid, metrics.inflight, s.max_queue)
-            raise HTTPException(503, "server busy", headers={"Retry-After": "2"})
+            raise Rejected(503, "server busy", "queue_full", {"Retry-After": "2"})
         try:
             return await asyncio.wait_for(run_in_threadpool(fn), s.request_timeout_s)
         except asyncio.TimeoutError:
             metrics.reject("timeout")
             log.warning("timeout rid=%s after %.0fs", rid, s.request_timeout_s)
-            raise HTTPException(504, "classification timed out")
+            raise Rejected(504, "classification timed out", "timeout")
         finally:
             metrics.release()
 

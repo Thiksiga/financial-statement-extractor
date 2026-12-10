@@ -94,6 +94,10 @@ class Assignment(BaseModel):
     reason: str = ""
     needs_review: bool = False
     steps: list[str] = Field(default_factory=list)   # trace of the fixed sequence
+    # model-call timing, set only when this request itself called the model (None for cache hits etc.)
+    model_ms: Optional[float] = None                 # time inside the model call (queue wait + generation)
+    prompt_tokens: Optional[int] = None
+    completion_tokens: Optional[int] = None
 
 
 class BatchResult(BaseModel):
@@ -224,6 +228,12 @@ class OpenAICompatClient:
         self.max_connections = max_connections
         self._http = None
         self._http_lock = threading.Lock()
+        self._tl = threading.local()                       # per-thread: token usage of the last call
+
+    @property
+    def last_usage(self) -> Optional[dict]:
+        """Token counts of the most recent call made by the calling thread, if the server reported them."""
+        return getattr(self._tl, "usage", None)
 
     def _client(self):
         if self._http is None:
@@ -261,7 +271,11 @@ class OpenAICompatClient:
         }
         r = self._client().post(f"{self.base_url}/chat/completions", json=body)
         r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"]
+        data = r.json()
+        usage = data.get("usage") or {}
+        self._tl.usage = ({"prompt_tokens": usage.get("prompt_tokens"),
+                           "completion_tokens": usage.get("completion_tokens")} if usage else None)
+        return data["choices"][0]["message"]["content"]
 
 
 class HFTransformersClient:
@@ -286,11 +300,16 @@ class HFTransformersClient:
         self._device = device
         self._tok = self._lm = self._enf_data = None
         self._lock = threading.RLock()      # one generation at a time; model is not thread-safe
+        self._tl = threading.local()
         self.load_count = 0                 # how many times the weights were loaded (should stay 1)
 
     @property
     def device(self) -> str:
         return self._device or ("cuda" if _cuda_available() else "cpu")
+
+    @property
+    def last_usage(self) -> Optional[dict]:
+        return getattr(self._tl, "usage", None)
 
     @property
     def is_loaded(self) -> bool:
@@ -375,7 +394,9 @@ class HFTransformersClient:
                                     temperature=None, top_p=None, top_k=None,
                                     prefix_allowed_tokens_fn=guide,
                                     pad_token_id=self._tok.eos_token_id)
-        return self._tok.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+        n_in = int(inputs["input_ids"].shape[1])
+        self._tl.usage = {"prompt_tokens": n_in, "completion_tokens": int(out.shape[1]) - n_in}
+        return self._tok.decode(out[0, n_in:], skip_special_tokens=True)
 
 
 def _cuda_available() -> bool:
@@ -490,6 +511,7 @@ class LRUCache(MutableMapping):
 
 
 _MISSING = object()
+_NO_TIMING = {"model_ms": None, "prompt_tokens": None, "completion_tokens": None}   # cache/shared: no model call
 
 
 class _Flight:
@@ -548,7 +570,7 @@ class TemplateClassifier:
         key = self.cache_key(ctx)
         cached = self.cache.get(key)
         if cached is not None:
-            return cached.model_copy(update={"method": Method.CACHE, "steps": steps})
+            return cached.model_copy(update={"method": Method.CACHE, "steps": steps, **_NO_TIMING})
 
         steps.append("3:shortlist")                                     # step 3
         ranked = sorted(zip(self.allowed_ids, self.embedder.similarities(enriched_query(ctx))),
@@ -568,7 +590,7 @@ class TemplateClassifier:
             flight.event.wait()
             if flight.result is not None:
                 return flight.result.model_copy(
-                    update={"method": Method.SHARED, "steps": steps + ["5:shared_in_flight"]})
+                    update={"method": Method.SHARED, "steps": steps + ["5:shared_in_flight"], **_NO_TIMING})
             # the leader produced nothing (should not happen): classify it ourselves
         a: Optional[Assignment] = None
         try:
@@ -580,14 +602,14 @@ class TemplateClassifier:
 
     def _llm_steps(self, ctx: LineContext, key: str, steps: list[str]) -> Assignment:
         steps.append("5:llm")                                           # step 5
-        a = self._ask_llm(ctx, steps)
+        a, timing = self._ask_llm(ctx, steps)
         model_answered = a is not None
 
         steps.append("6:catch_all")                                     # step 6
         if a is None or a.confidence < self.threshold:
             a = self._catch_all(a, steps)
         assert len(steps) <= MAX_STEPS, "agent exceeded its fixed sequence"   # CL-09
-        a = a.model_copy(update={"steps": list(steps)})
+        a = a.model_copy(update={"steps": list(steps), **timing})
         if model_answered:       # a model failure may be transient: never cache it, retry next time
             self.cache[key] = a
         return a
@@ -624,16 +646,24 @@ class TemplateClassifier:
         return hashlib.sha256(payload.encode()).hexdigest()
 
     # -- internals ---------------------------------------------------------------------
-    def _ask_llm(self, ctx: LineContext, steps: list[str]) -> Optional[Assignment]:
+    def _ask_llm(self, ctx: LineContext, steps: list[str]):
+        """Returns (assignment or None, timing). Timing is measured even when the answer is unusable."""
         schema = self.answer_model.model_json_schema()
         self.llm_calls += 1
+        t0 = time.perf_counter()
+        timing: dict = {}
         try:
             raw = self.llm.complete(SYSTEM_PROMPT, build_user_prompt(ctx, self.templates), schema)
+            timing["model_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+            usage = getattr(self.llm, "last_usage", None) or {}
+            timing["prompt_tokens"] = usage.get("prompt_tokens")
+            timing["completion_tokens"] = usage.get("completion_tokens")
             ans = self.answer_model.model_validate_json(raw)   # CL-01 / CL-08: strict validation
         except Exception as exc:        # any failure at the model boundary -> flagged catch-all
+            timing.setdefault("model_ms", round((time.perf_counter() - t0) * 1000, 1))
             self.last_error = f"{type(exc).__name__}: {str(exc)[:120]}"
-            return None
-        return self._done(ans.template_id, ans.confidence, Method.LLM, ans.reason, steps)
+            return None, timing
+        return self._done(ans.template_id, ans.confidence, Method.LLM, ans.reason, steps), timing
 
     def _done(self, tid: str, conf: float, method: Method, reason: str,
               steps: list[str]) -> Assignment:

@@ -10,7 +10,7 @@ This report describes what was built, how it was tested, what the results show, 
 |---|---|
 | Component | D3 GenAI gateway (section 8 of the solution document) |
 | Model used in this run | `Qwen/Qwen2.5-1.5B-Instruct` (published in bf16; computed in fp32 on CPU), **CPU only**, zero-shot; also run through llama.cpp as f16 and as 4-bit GGUF (section 4.1) |
-| Offline unit tests | **100 passed** (61 classifier: CL-01 to CL-09, PL/BS switching, embedder, server client, single-flight, answer cache; 39 service: endpoints, concurrency, back-pressure, metrics) |
+| Offline unit tests | **135 passed** (61 classifier: CL-01 to CL-09, PL/BS switching, embedder, server client, single-flight, answer cache; 39 service: endpoints, concurrency, back-pressure, metrics; 35 MLflow tracking, one of them against a real MLflow store) |
 | Real-model tests | **7 passed, 1 failed** (8 total) |
 | Sample-report evaluation | **12 / 14 correct (86 %)**, 7 LLM calls |
 | Quick-accept (no LLM) on the sample | 7 / 7 correct |
@@ -22,6 +22,7 @@ This report describes what was built, how it was tested, what the results show, 
 | Defaults | 8 model slots, queue limit 32 per API process, answer cache of 10,000 entries (section 4.3) |
 | Overload (64 model-bound lines at once, limit 32) | 32 served, **32 rejected with 503 in 0.17 s**; in-flight peak exactly 32 (section 4.3) |
 | Answer cache and single-flight | Same 40 lines again: **40 of 40 from cache, 0.18 s (about 160x faster)**; 16 identical simultaneous lines: **1 model call instead of 16** |
+| MLflow tracking | Every request logged to MLflow with its text, result, latency, model time and tokens, plus service totals, cache and model-slot usage; live run: **168 of 168 requests found in MLflow**, slot use peaked at 8 of 8 (section 4.4) |
 | Share of answers needing no model call | 65 % in the mixed live run (quick accept, cache, shared in-flight) |
 | Known weakness | Two confident wrong answers (confidence 0.95) that the 0.80 threshold cannot catch |
 
@@ -145,10 +146,11 @@ The superannuation miss also occurs with the Hugging Face model (section 3.4), s
 |---|---|---|---|---|
 | Offline: classifier (stand-in model; includes server-client, single-flight and cache tests) | 61 | 61 | 0 | - |
 | Offline: HTTP service (stand-in model, faked llama-server; includes metrics tests) | 39 | 39 | 0 | - |
+| Offline: MLflow tracking (fake client, plus one test on a real MLflow store) | 35 | 35 | 0 | - |
 | Online, Hugging Face (real model, CPU) | 8 | 7 | 1 | - |
 | Online, llama.cpp server (real 4-bit model, CPU) | 5 | 4 | 1 | - |
 | Online, service on the real Hugging Face model (`CLASSIFIER_HF=1`) | 1 | - | - | 1 |
-| **Total** | **114** | **111** | **2** | **1** |
+| **Total** | **149** | **146** | **2** | **1** |
 
 ### 3.4 Evaluation on the sample report
 
@@ -471,6 +473,55 @@ The service's own accounting after the run (`/v1/stats`) matches the traffic sen
 
 How to read it: **65 % of the answers needed no model call**, and the cache alone made a repeated report about 160 times faster. The queue limit did what it should: the in-flight count stopped at exactly 32, the excess was refused in 0.17 s, and the requests that were accepted finished normally.
 
+### 4.4 MLflow tracking
+
+`services/tracking.py` logs the classification component to MLflow. It is off by default and switched on with `CLASSIFIER_MLFLOW_TRACKING_URI` (for example `sqlite:///mlflow.db`, or `http://host:5000` for a tracking server). View it with `.\scripts\run_mlflow_ui.ps1`, then open the experiment `template-classifier`. One MLflow run is created per API process.
+
+**What is logged**
+
+| Kind | Content |
+|---|---|
+| Parameters (22) | model, backend, model-server URL, **model slots** (read from the server), queue limit, timeouts, cache size and TTL, catalogue versions, confidence threshold, quick-accept settings, configured API workers (`CLASSIFIER_API_WORKERS`), process id, tracking settings |
+| Artifacts, once | `system_prompt.txt` and `templates.json`: the fixed part of every prompt, so it is not repeated per request |
+| Artifacts, per flush | `requests/requests-NNNNN.json`, one table per flush with one row per request (columns below) |
+| Per-request metrics (x axis = request number) | `request_latency_ms`, `model_ms`, `tokens_per_s`, `prompt_tokens`, `completion_tokens`, `confidence` |
+| Per-flush metrics (x axis = flush number) | requests total, admitted, rejected, reject rate, in flight and peak, queue limit, latency p50 / p95 / p99 / max, answers by method (`answers_llm`, `answers_cache`, ...), model calls, share answered without the model, needs-review count, HTTP status counts, rejections by reason, cache entries / hits / misses / evictions / hit rate, **model slots busy (mean and max) and utilisation**, and the tracker's own dropped / error counters |
+
+Request table columns: time, request id, endpoint, batch index, HTTP status, rejection reason, table, company, industry, **the requested text** (label, note title, section, parent line, parent template, sign), **the result** (template id and name, confidence, method, needs-review, the model's reason), latency, model time, prompt and completion tokens, tokens per second, requests in flight when it arrived, API process id. Rejected requests get a row too, with the status and reason and no result.
+
+**Time per request.** `latency_ms` is the whole request inside the service. `model_ms` is the time spent inside the model call, which with a shared model server includes waiting for a free slot as well as generating, so `tokens_per_s` (completion tokens divided by that time) is the effective generation speed as the request experienced it. Both are empty for answers that never called the model (quick accept, cache, shared in-flight).
+
+**Workers.** Two figures describe worker use. `slots_busy_mean`, `slots_busy_max` and `slots_utilisation_mean` come from sampling the model server's `/slots` once a second and averaging per flush, so they show how many of the model slots were decoding. `api_workers_configured` and `api_pid` identify the API processes; with several API workers each one logs its own run, named with its process id.
+
+**Design rules**
+
+- **Never slows a request down**: `record()` only puts the event on a bounded queue; a background thread does every MLflow call. A test with an MLflow call that takes 1 s each shows requests are unaffected.
+- **Never breaks the service**: MLflow errors are caught and counted, failed uploads are retried at the next flush, and a tracker that cannot even start leaves the service running with tracking off. If the buffer fills, events are dropped and counted (`tracker_dropped`).
+- **Rejections are always logged**; accepted requests can be sampled with `CLASSIFIER_MLFLOW_SAMPLE_RATE`.
+- **Privacy switch**: `CLASSIFIER_MLFLOW_LOG_TEXT=false` replaces the requested text and the model's reason with short hashes. By default the text is logged, as requested, so it contains whatever line items clients send.
+- **MLflow is imported only when tracking is on**, so the service runs without it installed. One request table is written per flush rather than appended to, so the artifact does not grow without bound. At a flush interval of 10 s that is about 8,600 small tables per day on a busy service; use a longer interval or sampling for production volume.
+
+**Live check on the real model** (bf16, 8 slots, queue limit 32; the same traffic as section 4.3), then read back out of MLflow:
+
+| Check | Found in MLflow |
+|---|---|
+| Request rows | **168**, equal to the 168 requests sent (136 served, 32 rejected) |
+| Rows by status | 200: 136, 503: 32 |
+| Rows by method | quick_accept 34, llm 47, cache 40, shared_in_flight 15, none (rejected) 32 |
+| Rejection reason | `queue_full` on all 32 rejected rows, each with `in_flight` = 32 |
+| Per-request latency points | 168 |
+| Table parts | 14 (one per flush) |
+| Service totals | requests 170, admitted 136, rejected 32, model calls 47, answered without model 65 %, cache hits 40: identical to `/v1/stats` |
+| Model slots busy (max, per flush) | 2, 6, 6, 6, 6, 6, 8, 8, ... 8, 5, 8, 8, 8, 0: all **8 of 8** slots in use during the overload, 0 once idle |
+| Tracker health | recorded 168, dropped 0, errors 0 |
+| MLflow UI | started and served the experiment and run (43 metrics, 22 parameters) |
+
+A sample model-answered row: `Bank charges 6001-13` -> `PL_5`, confidence 0.90, latency 25.9 s, model time 25.9 s, 336 prompt and 62 completion tokens, 2.4 tokens/s while 5 requests were in flight. A sample rejected row: `Staff training costs 6003-32` -> status 503, `queue_full`, 0.2 ms, 32 in flight.
+
+**Measured prompt size.** The logged token counts show a real prompt is about **336 tokens** and an answer about **60 tokens**, so each request needs roughly 400 of the 1024 tokens given to each slot. That replaces the earlier estimate of about 500 + 120 tokens and shows the 1024-token slot context has room to spare.
+
+Notes: the run showed `RUNNING` after the check because the script force-killed the API; a normal shutdown (Ctrl+C or SIGTERM) flushes the buffer and marks the run `FINISHED`, whereas a forced kill can lose up to one flush interval of events and leaves the run open. Installing MLflow 3.18.1 changed some existing packages (python-dateutil 4.0.0 to 2.9.0, certifi, and others); `pip check` reports no conflicts and docling, torch and transformers still import.
+
 ## 5. Analysis
 
 **What works**
@@ -488,6 +539,7 @@ How to read it: **65 % of the answers needed no model call**, and the cache alon
   - "Auditors' Remuneration" → `PL_7` (Interest on Borrowings). The small model appears to confuse "remuneration" with a payment on borrowings.
   - "Defined contribution superannuation expense" → `PL_6` instead of `PL_3`. The model did not connect superannuation to the "Wages and Salaries" template, even though its description mentions superannuation.
 - Because the model reports high confidence, the 0.80 threshold does not catch them. Model self-reported confidence is a weak signal at this size. The design's other safeguards (reviewer feedback, sign guard in D5, later LoRA training) are the intended mitigations and are not part of this component.
+- **Observability.** Requests, rejections, model time, tokens, slot use and cache behaviour are now visible per request and per interval in MLflow (section 4.4).
 - **Latency.** About 23 s per LLM-classified line on CPU (mean of 7 timed lines, range 15–39 s), plus a one-off 12.7 s model load; quick-accepted lines cost 0.1 ms (section 3.5). This is a CPU development figure, not a production one.
 
 **Limits of this evidence**
@@ -581,7 +633,16 @@ python -m pytest tests/test_classifier.py -v -k live
 python scripts/classify.py --backend server --llm-url $env:CLASSIFIER_LLM_URL --model $env:CLASSIFIER_LLM_MODEL
 ```
 
-Offline tests for the service (no model needed): `python -m pytest tests/test_classifier.py tests/test_classifier_api.py -q`.
+Track to MLflow (add before starting the API in terminal 2, then watch it in the UI):
+
+```powershell
+$env:CLASSIFIER_MLFLOW_TRACKING_URI="sqlite:///mlflow.db"
+$env:CLASSIFIER_API_WORKERS="1"                      # informational: logged as a parameter
+uvicorn services.classifier_api:app --port 8000       # stop with Ctrl+C so the run is closed cleanly
+.\scripts\run_mlflow_ui.ps1                           # in another terminal; open http://127.0.0.1:5000
+```
+
+Offline tests for the service and the tracking (no model needed): `python -m pytest tests/test_classifier.py tests/test_classifier_api.py tests/test_tracking.py -q`.
 
 Other options: `--no-quick-accept` sends every line to the model; `--backend none` runs the shortlist only; `--backend server --llm-url <url>` uses a local OpenAI-compatible server.
 
@@ -595,6 +656,9 @@ Output from the LLM is deterministic (greedy decoding), but exact results can va
 | `tests/test_classifier.py` | Offline, real-model (`CLASSIFIER_HF=1`) and server (`CLASSIFIER_LLM_URL`) tests |
 | `services/classifier_api.py` | FastAPI service: model loaded once at startup, probes, classify/batch/approve endpoints |
 | `tests/test_classifier_api.py` | Service tests (load once, probes, concurrency, back-pressure) |
+| `services/tracking.py` | MLflow tracking: per-request rows, per-request and per-flush metrics, model-slot usage, run parameters; background thread, never blocks requests |
+| `tests/test_tracking.py` | Tracking tests (fake MLflow client, service wiring, safety, one real MLflow store) |
+| `scripts/run_mlflow_ui.ps1` | Opens the MLflow UI on the tracking store |
 | `services/metrics.py` | Request, rejection, answer-method, latency and cache counters; Prometheus text and JSON |
 | `.env.example` | Every service setting with the defaults used here (queue limit 32, cache size) |
 | `scripts/loadtest.py` | Load generator: burst, mixed, quick-only and duplicate traffic; latency percentiles and throughput |

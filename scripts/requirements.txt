@@ -13,6 +13,8 @@ accelerate==1.16.0
 lm-format-enforcer==0.11.3
 # llama.cpp route: GGUF conversion only needs sentencepiece (plus the llama.cpp release binaries)
 sentencepiece==0.2.3
+# MLflow tracking of the classifier service (services/tracking.py); optional, only needed when tracking is on
+mlflow==3.18.1
 # classifier HTTP service
 fastapi==0.166.0
 uvicorn[standard]==0.56.0
