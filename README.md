@@ -397,7 +397,7 @@ live AI run it shows the saved AusNet evaluation.
 ### Using the AI classifier live
 
 Start the model server ([5.1](#51-the-model-server-llamacpp)) or press the sidebar button, choose **AI classifier
-(live)**, press **Run**, and watch tab 2 fill in. The AusNet report takes about five minutes on CPU because lines are
+(live)**, press **Run**, and watch tab 2 fill in. The AusNet report takes about five minutes on CPU (under two with **Parallel model requests** set to 8, same result) because by default lines are
 classified one after another. A balanced table with a green status is not proof that the templates are right: most
 misclassifications between templates are zero-sum, so only a few (a move into or out of tax, a figure too large for any
 line) show up in the checks. Judge the AI by tab 6.

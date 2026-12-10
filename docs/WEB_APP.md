@@ -23,7 +23,7 @@ and the app can start a local model server). Needs streamlit and plotly (both in
 Choose **AI classifier (live)** in the sidebar. The model server must be running at the URL shown (the indicator
 turns green); the **Start the local model server** button launches llama.cpp with the model files at the paths in
 `scripts/run_llama_server.ps1` (`F:\llama.cpp\bin\llama-server.exe` and `F:\models\qwen2.5-1.5b-instruct-bf16.gguf`
-by default, overridable with `LLAMA_CPP_DIR` and `LLAMA_MODEL`). On CPU the AusNet report takes about five minutes.
+by default, overridable with `LLAMA_CPP_DIR` and `LLAMA_MODEL`). On CPU the AusNet report takes about five minutes, or under two with *Parallel model requests* set to 8 (the result is identical).
 
 ## Notes
 

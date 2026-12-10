@@ -260,7 +260,7 @@ optional tests that need a live model: 8 Hugging Face, 5 local server, 1 service
   Consolidated column of B.1; a different selection would change what the engine has to handle.
 - The model is a **1.5B zero-shot model** with a **word-overlap shortlist**, not the design's Qwen3.5-4B with an
   embedding model; the numbers above describe this setup and should not be read as the design's performance.
-- Classification ran **sequentially** (316 s); nothing here measures a throughput-tuned deployment.
+- Classification ran **sequentially** (314 s) for the accuracy figures. With `--workers 8` against an 8-slot server the same run takes 107 s (2.9x faster) and gives exactly the same answers, table, flags and status (compared line by line). Nothing here measures a throughput-tuned deployment.
 - The calculation was *not* checked against an independent implementation; its checks are the report's own
   totals, which is strong evidence for the gold run because they are not derived from the engine.
 
