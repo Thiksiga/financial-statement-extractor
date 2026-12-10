@@ -23,10 +23,10 @@ import sqlite3
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+from fsx.paths import DB_DIR, TEMPLATES_DB
 
-from utilities.classifier import (HFTransformersClient, LineContext, OpenAICompatClient,  # noqa: E402
+
+from fsx.classifier import (HFTransformersClient, LineContext, OpenAICompatClient,
                                   TemplateClassifier, load_templates)
 
 
@@ -64,8 +64,8 @@ def main() -> int:
     ap.add_argument("--4bit", dest="four_bit", action="store_true", help="bitsandbytes 4-bit (GPU)")
     ap.add_argument("--adapter", default="none", help="LoRA adapter version, part of the cache key")
     ap.add_argument("--table", default="PL", choices=["PL", "BS"])
-    ap.add_argument("--templates-db", type=Path, default=ROOT / "db" / "templates.db")
-    ap.add_argument("--samples-db", type=Path, default=ROOT / "db" / "samples.db")
+    ap.add_argument("--templates-db", type=Path, default=TEMPLATES_DB)
+    ap.add_argument("--samples-db", type=Path, default=DB_DIR / "samples.db")
     ap.add_argument("--no-quick-accept", action="store_true")
     args = ap.parse_args()
 

@@ -23,7 +23,8 @@ import sqlite3
 from decimal import Decimal as D
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from fsx.paths import DB_DIR, EXAMPLES_DIR
+
 YEARS = (2024, 2023)
 
 ENTITY = {
@@ -298,8 +299,8 @@ def export_json(db_path: Path, json_path: Path) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--db", type=Path, default=ROOT / "db" / "ausnet.db")
-    ap.add_argument("--json", type=Path, default=ROOT / "examples" / "ausnet.json")
+    ap.add_argument("--db", type=Path, default=DB_DIR / "ausnet.db")
+    ap.add_argument("--json", type=Path, default=EXAMPLES_DIR / "ausnet.json")
     a = ap.parse_args()
     build(a.db)
     export_json(a.db, a.json)

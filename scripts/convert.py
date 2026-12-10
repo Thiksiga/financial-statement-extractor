@@ -33,10 +33,8 @@ from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling_core.types.doc import (BoundingBox, DocItemLabel, DoclingDocument, PictureItem,
                                     TableItem, TextItem)
 
-# Make the repo root importable so `utilities` resolves when run as `python scripts/convert.py`.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utilities.paddle_worker import PaddleRunner  # noqa: E402
-from utilities.structure import annotate_structure, page_share  # noqa: E402
+from fsx.pdf.paddle_worker import PaddleRunner
+from fsx.pdf.structure import annotate_structure, page_share
 
 log = logging.getLogger("stage2")
 SCHEMA_VERSION = "stage2/1.0"

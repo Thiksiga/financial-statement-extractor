@@ -24,60 +24,18 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+from fsx.paths import REPO_ROOT as ROOT
 
-from engine import (EngineConfig, FilingInput, MappingAssigner, ReferenceAssigner, Status,   # noqa: E402
+from fsx.engine import (EngineConfig, FilingInput, MappingAssigner, ReferenceAssigner, Status,
                     render_table, run_filing)
-from engine.bundle import write_bundle                                                        # noqa: E402
-from engine.checks import run_checks                                                          # noqa: E402
-from engine.ledger import RunContext, Term, expression, fmt                                   # noqa: E402
-from engine.models import (POOL, Kind, NoteLineIn, Role, Severity, SLine, State,             # noqa: E402
+from fsx.engine.bundle import write_bundle
+from fsx.engine.checks import run_checks
+from fsx.engine.ledger import RunContext, Term, expression, fmt
+from fsx.engine.models import (POOL, Kind, NoteLineIn, Role, Severity, SLine, State,
                            StatementLineIn, parse_note_refs)
-from engine.notes import orientation                                                          # noqa: E402
-
-D = Decimal
-YEARS = [2024, 2023]
-
-
-# =========================================================================== 1. builders
-def S(label, v24, v23=None, notes=None, ref=None, bold=False, rule=False):
-    v23 = v24 if v23 is None and v24 is not None else v23
-    return StatementLineIn(label=label, notes_raw=notes, values={2024: v24, 2023: v23}, bold=bold,
-                           rule_above=rule, reference_template=ref,
-                           raw={2024: "" if v24 is None else str(v24), 2023: "" if v23 is None else str(v23)})
-
-
-def N(no, label, v24, v23=None, section=None, title=None, bold=False):
-    v23 = v24 if v23 is None else v23
-    return NoteLineIn(note_no=str(no), note_title=title or f"Note {no}", section=section, label=label,
-                      values={2024: v24, 2023: v23}, bold=bold)
-
-
-def F(stmt, notes=(), **kw):
-    return FilingInput(entity="Test Pty Ltd", years=YEARS, statement_lines=list(stmt), note_lines=list(notes), **kw)
-
-
-def run(stmt, notes=(), mapping=None, **cfg):
-    """Run a small filing; `mapping` is label -> template for the classifier."""
-    filing = F(stmt, notes)
-    assigner = MappingAssigner(mapping or {})
-    return run_filing(filing, assigner, EngineConfig(**cfg)), assigner
-
-
-def codes(result, severity=None):
-    return [f.code for f in result.flags if severity is None or f.severity == severity]
-
-
-def cell(result, template, year, mode="signed"):
-    from engine.render import cell as _cell
-    return _cell(result, template, year, mode)
-
-
-def total(result, template, year=2024):
-    return result.value(template, year).total
-
+from fsx.engine.notes import orientation
+from engine_helpers import (D, F, N, S, YEARS, ScriptedModel, catalogue_for_engine as _catalogue, cell, codes,
+                            label_table as _label_table, run, total)
 
 # =========================================================================== 2. D7 ledger
 def test_numbers_are_formatted_with_separators_and_signs():
@@ -238,8 +196,8 @@ def test_a_label_with_no_numbers_is_a_heading_and_is_not_mapped():
 
 # =========================================================================== 4. D2 / D4 notes
 def _blocks(result_notes, filing):
-    from engine.models import NLine
-    from engine.notes import NoteIndex
+    from fsx.engine.models import NLine
+    from fsx.engine.notes import NoteIndex
     ctx = RunContext(YEARS)
     lines = [NLine(i, n.note_no, n.note_title, n.section, n.label, dict(n.values),
                    {y: v or D(0) for y, v in n.values.items()}, {}, n.bold) for i, n in enumerate(result_notes)]
@@ -811,33 +769,8 @@ def test_the_table_is_rendered_with_expressions_and_mapped_from():
 
 
 # =========================================================================== 9. AI classifier drives steps 3 and 6
-class ScriptedModel:
-    """Stands in for Qwen: answers by the label found in the prompt."""
-    model, adapter = "scripted", "none"
-
-    def __init__(self, table, confidence=0.95):
-        self.table, self.confidence, self.calls = table, confidence, []
-
-    def complete(self, system, user, schema):
-        label = next(l[len("- label: "):] for l in user.splitlines() if l.startswith("- label: "))
-        self.calls.append(user)
-        return json.dumps({"template_id": self.table[label], "confidence": self.confidence, "reason": "scripted"})
-
-
-def _catalogue():
-    from utilities.classifier import Template
-    from engine.models import PL_TEMPLATES
-    return [Template(template_id=k, statement_type="PL", name=v, description=v) for k, v in PL_TEMPLATES.items()]
-
-
-def _label_table(f):
-    t = {s.label: s.reference_template for s in f.statement_lines if s.reference_template}
-    t.update({n.label: n.reference_template for n in f.note_lines if n.reference_template})
-    return t
-
-
 def test_the_ai_classifier_drives_the_engine_and_gives_the_same_table():
-    from utilities.classifier import TemplateClassifier
+    from fsx.classifier import TemplateClassifier
     f = load("figure1")
     model = ScriptedModel(_label_table(f))
     clf = TemplateClassifier(_catalogue(), model, use_quick_accept=False)
@@ -850,7 +783,7 @@ def test_the_ai_classifier_drives_the_engine_and_gives_the_same_table():
 
 def test_note_lines_reach_the_classifier_with_their_parent_context():
     """master step 6: 'gateway batch 2, with parent context'"""
-    from utilities.classifier import TemplateClassifier
+    from fsx.classifier import TemplateClassifier
     f = load("figure1")
     model = ScriptedModel(_label_table(f))
     run_filing(f, TemplateClassifier(_catalogue(), model, use_quick_accept=False).classify)
@@ -864,7 +797,7 @@ def test_note_lines_reach_the_classifier_with_their_parent_context():
 
 
 def test_low_confidence_answers_make_the_run_needs_review():
-    from utilities.classifier import TemplateClassifier
+    from fsx.classifier import TemplateClassifier
     f = load("yhi_full")
     clf = TemplateClassifier(_catalogue(), ScriptedModel(_label_table(f), confidence=0.5), use_quick_accept=False)
     r = run_filing(f, clf.classify)
@@ -875,7 +808,7 @@ def test_low_confidence_answers_make_the_run_needs_review():
 
 def test_a_quick_accept_with_a_modest_similarity_score_is_not_a_reason_to_review():
     """Quick accepts carry a similarity score (often 0.5-0.7) that already passed its own precision test."""
-    from utilities.classifier import TemplateClassifier
+    from fsx.classifier import TemplateClassifier
     f = load("figure1")
     clf = TemplateClassifier(_catalogue(), ScriptedModel(_label_table(f)))               # quick accept ON
     r = run_filing(f, clf.classify)
@@ -885,8 +818,8 @@ def test_a_quick_accept_with_a_modest_similarity_score_is_not_a_reason_to_review
 
 
 def test_a_low_confidence_llm_answer_is_still_flagged_for_review():
-    from engine.models import FilingInput as FI
-    from utilities.classifier import Assignment, LineContext, Method
+    from fsx.engine.models import FilingInput as FI
+    from fsx.classifier import Assignment, LineContext, Method
 
     def llm_unsure(ctx: LineContext) -> Assignment:
         return Assignment(template_id="PL_6", confidence=0.5, method=Method.LLM, reason="unsure")

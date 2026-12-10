@@ -22,18 +22,18 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+from fsx.paths import EXAMPLES_DIR, TEMPLATES_DB
 
-from engine import EngineConfig, FilingInput, ReferenceAssigner, render_report, run_filing    # noqa: E402
-from engine.bundle import write_bundle                                                        # noqa: E402
-from engine.render import render_table                                                        # noqa: E402
+
+from fsx.engine import EngineConfig, FilingInput, ReferenceAssigner, render_report, run_filing
+from fsx.engine.bundle import write_bundle
+from fsx.engine.render import render_table
 
 
 def load(arg: str) -> FilingInput:
     path = Path(arg)
     if not path.exists():
-        path = ROOT / "examples" / f"{arg}.json"
+        path = EXAMPLES_DIR / f"{arg}.json"
     if not path.exists():
         sys.exit(f"input not found: {arg} (give a JSON file, or figure1 / yhi_full)")
     return FilingInput.model_validate_json(path.read_text(encoding="utf-8"))
@@ -42,7 +42,7 @@ def load(arg: str) -> FilingInput:
 def build_assigner(args, filing: FilingInput):
     if args.assigner == "reference":
         return ReferenceAssigner(filing)
-    from utilities.classifier import (HFTransformersClient, OpenAICompatClient, TemplateClassifier,
+    from fsx.classifier import (HFTransformersClient, OpenAICompatClient, TemplateClassifier,
                                       load_templates)
     templates = load_templates("PL", args.templates_db)
     if args.assigner == "server":
@@ -61,7 +61,7 @@ def main() -> int:
     ap.add_argument("--llm-url", help="OpenAI-compatible base URL (assigner=server)")
     ap.add_argument("--model", default="qwen2.5-1.5b-instruct-bf16")
     ap.add_argument("--cache-dir", default=None)
-    ap.add_argument("--templates-db", type=Path, default=ROOT / "db" / "templates.db")
+    ap.add_argument("--templates-db", type=Path, default=TEMPLATES_DB)
     ap.add_argument("--mode", choices=["signed", "printed"], default="signed",
                     help="signed: terms keep their sign (design section 14); printed: as in the assignment's table")
     ap.add_argument("--no-totals", action="store_true", help="show only the expressions, not the totals")

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fsx"
+version = "0.2.0"
+description = "Financial statement extraction: AI template classifier, PL calculation engine, FastAPI service and Streamlit app"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+service = ["fastapi>=0.110", "uvicorn[standard]>=0.30"]
+app = ["streamlit>=1.40", "plotly>=5.20", "pandas>=2.2"]
+tracking = ["mlflow>=3.0"]
+hf = ["torch", "transformers>=4.45", "accelerate", "lm-format-enforcer"]
+pdf = ["docling", "docling-core", "numpy", "pillow", "pypdf"]
+test = ["pytest>=8"]
+all = ["fsx[service,app,tracking,test]"]
+
+[project.scripts]
+fsx-service = "fsx.cli.serve:main"
+fsx-app = "fsx.cli.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["tests", "scripts"]    # helper modules, and the DB-builder scripts that the tests import

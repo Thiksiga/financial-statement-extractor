@@ -12,7 +12,8 @@ import argparse
 import sqlite3
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from fsx.paths import TEMPLATES_DB
+
 
 TEMPLATES = [
     ("PL_1", "Total Sales", "All income of the company: revenue from sales plus any other income"),
@@ -56,6 +57,6 @@ def build(path: Path) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("-o", "--out", type=Path, default=ROOT / "db" / "templates.db")
+    ap.add_argument("-o", "--out", type=Path, default=TEMPLATES_DB)
     p = build(ap.parse_args().out)
     print(f"wrote {p}: {len(TEMPLATES)} templates (8 PL, 8 BS)")

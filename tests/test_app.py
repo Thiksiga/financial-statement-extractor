@@ -18,20 +18,17 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-for p in (ROOT, ROOT / "app", ROOT / "tests"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from fsx.paths import REPO_ROOT as ROOT
 
 pytest.importorskip("streamlit")
-from streamlit.testing.v1 import AppTest                                                      # noqa: E402
+from streamlit.testing.v1 import AppTest
 
-from app import viz                                                                           # noqa: E402
-from engine import EngineConfig, FilingInput, ReferenceAssigner, run_filing                   # noqa: E402
-from engine.db import has_filing_schema, load_filing, table_names                             # noqa: E402
-from engine.evaluation import score_lines, summarise_scores, table_diffs                      # noqa: E402
-from engine.models import Kind                                                                # noqa: E402
-from test_engine import ScriptedModel, _catalogue, _label_table                               # noqa: E402
+from fsx.app import viz
+from fsx.engine import EngineConfig, FilingInput, ReferenceAssigner, run_filing
+from fsx.engine.db import has_filing_schema, load_filing, table_names
+from fsx.engine.evaluation import score_lines, summarise_scores, table_diffs
+from fsx.engine.models import Kind
+from engine_helpers import ScriptedModel, catalogue_for_engine as _catalogue, label_table as _label_table
 
 DB = ROOT / "db" / "ausnet.db"
 JSON_PATH = ROOT / "examples" / "ausnet.json"
@@ -77,7 +74,7 @@ def test_a_second_statement_id_that_does_not_exist_fails_loudly():
 
 # =========================================================================== 2. scoring
 def _ai_run(filing, answers: dict[str, str] | None = None, quick=False):
-    from utilities.classifier import TemplateClassifier
+    from fsx.classifier import TemplateClassifier
     table = {**_label_table(filing), **(answers or {})}
     return run_filing(filing, TemplateClassifier(_catalogue(), ScriptedModel(table), use_quick_accept=quick).classify)
 
@@ -250,8 +247,8 @@ def test_line_results_show_the_raw_model_answer_beside_the_template_used(filing)
 
 # =========================================================================== 4. runner
 def test_the_ai_pass_reports_every_classification_as_it_happens(filing):
-    from runner import run_ai
-    from utilities.classifier import TemplateClassifier
+    from fsx.app.runner import run_ai
+    from fsx.classifier import TemplateClassifier
     seen = []
     clf = TemplateClassifier(_catalogue(), ScriptedModel(_label_table(filing)), use_quick_accept=False)
     result, rows = run_ai(filing, clf, EngineConfig(), on_line=seen.append)
@@ -267,7 +264,7 @@ def test_the_ai_pass_reports_every_classification_as_it_happens(filing):
 
 
 def test_the_gold_pass_matches_a_direct_engine_run(filing, gold):
-    from runner import run_gold
+    from fsx.app.runner import run_gold
     again = run_gold(filing)
     assert [e.to_dict() for e in again.ledger] == [e.to_dict() for e in gold.ledger]
 
@@ -275,7 +272,7 @@ def test_the_gold_pass_matches_a_direct_engine_run(filing, gold):
 # =========================================================================== 5. the page
 @pytest.fixture()
 def app():
-    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at = AppTest.from_file(str(ROOT / "src" / "fsx" / "app" / "streamlit_app.py"), default_timeout=120)
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     return at
@@ -344,8 +341,8 @@ def test_the_database_tab_filters_notes(app):
 
 
 def _use_stub_classifier(monkeypatch, healthy=True, answers=None):
-    import runner
-    from utilities.classifier import TemplateClassifier
+    from fsx.app import runner
+    from fsx.classifier import TemplateClassifier
     filing = load_filing(DB)
 
     def make(url, model, quick_accept=True, **kw):
@@ -356,7 +353,7 @@ def _use_stub_classifier(monkeypatch, healthy=True, answers=None):
 
 def test_the_ai_run_shows_a_live_feed_and_the_comparison(monkeypatch):
     _use_stub_classifier(monkeypatch, answers={"Employee benefits expenses": "PL_6"})
-    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at = AppTest.from_file(str(ROOT / "src" / "fsx" / "app" / "streamlit_app.py"), default_timeout=120)
     at.run()
     next(r for r in at.sidebar.radio if r.label.startswith("Who decides")).set_value("AI classifier (live)").run()
     next(b for b in at.sidebar.button if b.label == "Run").click().run()
@@ -371,7 +368,7 @@ def test_the_ai_run_shows_a_live_feed_and_the_comparison(monkeypatch):
 
 def test_the_ai_run_refuses_politely_when_the_model_server_is_down(monkeypatch):
     _use_stub_classifier(monkeypatch, healthy=False)
-    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at = AppTest.from_file(str(ROOT / "src" / "fsx" / "app" / "streamlit_app.py"), default_timeout=120)
     at.run()
     next(r for r in at.sidebar.radio if r.label.startswith("Who decides")).set_value("AI classifier (live)").run()
     next(b for b in at.sidebar.button if b.label == "Run").click().run()
@@ -379,7 +376,7 @@ def test_the_ai_run_refuses_politely_when_the_model_server_is_down(monkeypatch):
 
 
 def test_the_saved_evaluation_is_shown_when_no_ai_run_was_made(app):
-    saved = json.loads((ROOT / "examples" / "ausnet_eval.json").read_text(encoding="utf-8"))
+    saved = json.loads((ROOT / "results" / "ausnet_eval.json").read_text(encoding="utf-8"))
     m = {x.label: x.value for x in app.metric}
     s = saved["classification"]["lines_with_a_gold_template"]
     assert m["Raw model answers correct"] == f"{s['correct']} / {s['n']}" == "37 / 54"

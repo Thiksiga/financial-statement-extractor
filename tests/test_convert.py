@@ -22,14 +22,11 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-for p in (ROOT, ROOT / "scripts"):          # make `utilities` and `scripts/*` importable
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from fsx.paths import REPO_ROOT as ROOT
 
-from load_pdf import PdfLoadError, load_pdf                              # noqa: E402
-from utilities.html_table import html_to_grid                            # noqa: E402
-from utilities.structure import annotate_structure, crop_box_to_page, page_share  # noqa: E402
+from fsx.pdf.load_pdf import PdfLoadError, load_pdf
+from fsx.pdf.html_table import html_to_grid
+from fsx.pdf.structure import annotate_structure, crop_box_to_page, page_share
 
 DATA = Path(__file__).parent / "data"
 PDFS = sorted(DATA.glob("*.pdf")) if DATA.is_dir() else []
@@ -350,7 +347,7 @@ for line in sys.stdin:
 def _runner(tmp_path, body, timeout=20, retries=1):
     from PIL import Image
 
-    from utilities.paddle_worker import PaddleRunner
+    from fsx.pdf.paddle_worker import PaddleRunner
     r = PaddleRunner(None, False, 2.0, timeout=timeout, retries=retries,
                      worker_cmd=_fake_worker(tmp_path, body))
     return r, Image.new("RGB", (10, 10), "white")
@@ -380,7 +377,7 @@ for line in sys.stdin:
 def test_worker_gets_thread_limit_and_fresh_process_per_job(tmp_path):
     from PIL import Image
 
-    from utilities.paddle_worker import PaddleRunner
+    from fsx.pdf.paddle_worker import PaddleRunner
     img = Image.new("RGB", (10, 10), "white")
     for fresh, same_pid in ((True, False), (False, True)):
         r = PaddleRunner(None, False, 2.0, threads=3, fresh_worker_per_job=fresh,

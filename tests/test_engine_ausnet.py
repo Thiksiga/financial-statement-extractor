@@ -24,19 +24,16 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-for p in (ROOT, ROOT / "scripts", ROOT / "tests"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from fsx.paths import REPO_ROOT as ROOT
 
-from build_ausnet_db import NOTES, STATEMENT, build, export_json                              # noqa: E402
-from engine import EngineConfig, FilingInput, MappingAssigner, ReferenceAssigner, Status, run_filing  # noqa: E402
-from engine.ledger import RunContext, expression, fmt                                          # noqa: E402
-from engine.models import (Block, Kind, NLine, NoteLineIn, Role, Severity, State, StatementLineIn,   # noqa: E402
+from build_ausnet_db import NOTES, STATEMENT, build, export_json
+from fsx.engine import EngineConfig, FilingInput, MappingAssigner, ReferenceAssigner, Status, run_filing
+from fsx.engine.ledger import RunContext, expression, fmt
+from fsx.engine.models import (Block, Kind, NLine, NoteLineIn, Role, Severity, State, StatementLineIn,
                            normalise_note_no, parse_note_refs)
-from engine.notes import NoteIndex, _match_subset                                              # noqa: E402
-from engine.render import cell                                                                 # noqa: E402
-from test_engine import D, F, N, S, YEARS, codes, run, total                                   # noqa: E402
+from fsx.engine.notes import NoteIndex, _match_subset
+from fsx.engine.render import cell
+from engine_helpers import D, F, N, S, YEARS, codes, run, total
 
 AUSNET = ROOT / "examples" / "ausnet.json"
 
@@ -100,7 +97,7 @@ def test_the_json_is_read_back_from_the_database(built):
 
 
 def test_every_gold_label_is_a_pl_template_or_none(filing):
-    from engine.models import PL_TEMPLATES
+    from fsx.engine.models import PL_TEMPLATES
     labels = {s.reference_template for s in filing.statement_lines} | {n.reference_template for n in filing.note_lines}
     assert labels <= set(PL_TEMPLATES) | {None}
     assert sum(1 for s in filing.statement_lines if s.reference_template) == 16           # 6 subtotals carry no label
@@ -513,7 +510,7 @@ def test_a_classifier_that_raises_is_flagged_and_the_run_still_completes():
         calls.append(ctx.label)
         if ctx.label == "Costs":
             raise ConnectionError("model server went away")
-        from engine.assigners import _answer
+        from fsx.engine.assigners import _answer
         return _answer("PL_1" if ctx.label == "Revenue" else "PL_6", "ok")
     r = run_filing(F([S("Revenue", 100), S("Costs", -60), S("Rent", -10), S("Profit for the year", 30)]), flaky)
     assert "CLASSIFIER_ERROR" in codes(r, Severity.ERROR) and r.status == Status.FAILED_CHECKS
@@ -521,7 +518,7 @@ def test_a_classifier_that_raises_is_flagged_and_the_run_still_completes():
 
 
 def test_an_unknown_template_id_from_the_classifier_is_rejected():
-    from utilities.classifier import Assignment, Method
+    from fsx.classifier import Assignment, Method
     r = run_filing(F([S("Revenue", 100)]), lambda c: Assignment(template_id="PL_99", confidence=1.0, method=Method.LLM))
     assert "UNMAPPED_LINE" in codes(r, Severity.ERROR)
 

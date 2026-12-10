@@ -21,14 +21,14 @@ import time
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+from fsx.paths import TEMPLATES_DB
 
-from engine import EngineConfig, FilingInput, ReferenceAssigner, render_table, run_filing      # noqa: E402
-from engine.evaluation import score_lines, summarise_scores, table_diffs                       # noqa: E402
-from engine.models import PL_TEMPLATES                                                         # noqa: E402
-from engine.render import cell                                                                 # noqa: E402
-from utilities.classifier import (HFTransformersClient, OpenAICompatClient, TemplateClassifier,  # noqa: E402
+
+from fsx.engine import EngineConfig, FilingInput, ReferenceAssigner, render_table, run_filing
+from fsx.engine.evaluation import score_lines, summarise_scores, table_diffs
+from fsx.engine.models import PL_TEMPLATES
+from fsx.engine.render import cell
+from fsx.classifier import (HFTransformersClient, OpenAICompatClient, TemplateClassifier,
                                   load_templates)
 
 
@@ -68,7 +68,7 @@ def main() -> int:
     ap.add_argument("--model", default="qwen-bf16")
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--no-quick-accept", action="store_true")
-    ap.add_argument("--templates-db", type=Path, default=ROOT / "db" / "templates.db")
+    ap.add_argument("--templates-db", type=Path, default=TEMPLATES_DB)
     ap.add_argument("--out", type=Path, help="write the full evaluation as JSON")
     args = ap.parse_args()
 

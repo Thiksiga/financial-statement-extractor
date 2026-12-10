@@ -5,13 +5,10 @@ import sqlite3
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-for p in (ROOT, ROOT / "scripts"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from fsx.paths import REPO_ROOT as ROOT
 
-from build_templates_db import TEMPLATES, build          # noqa: E402
-from utilities.classifier import load_templates          # noqa: E402
+from build_templates_db import TEMPLATES, build
+from fsx.classifier import load_templates
 
 
 def test_the_catalogue_script_writes_sixteen_templates_the_classifier_can_load(tmp_path):

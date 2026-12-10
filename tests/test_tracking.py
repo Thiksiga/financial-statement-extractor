@@ -23,15 +23,11 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-ROOT = Path(__file__).resolve().parent.parent
-for p in (ROOT, ROOT / "tests"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from fsx.paths import REPO_ROOT as ROOT
 
-from services.classifier_api import Settings, create_app            # noqa: E402
-from services.tracking import TABLE_COLUMNS, Tracker, llama_slots_fn  # noqa: E402
-from test_classifier_api import (AMBIGUOUS, QUICK, FakeHF, _distinct, make_client,   # noqa: E402,F401
-                                 templates_db)
+from fsx.service.api import Settings, create_app
+from fsx.service.tracking import TABLE_COLUMNS, Tracker, llama_slots_fn
+from api_helpers import AMBIGUOUS, QUICK, FakeHF, _distinct, make_client
 
 
 # =========================================================================== 1. fake client

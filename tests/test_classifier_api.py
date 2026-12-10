@@ -28,68 +28,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-ROOT = Path(__file__).resolve().parent.parent
-for p in (ROOT, ROOT / "tests"):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from fsx.paths import REPO_ROOT as ROOT
 
-from services.classifier_api import Settings, create_app            # noqa: E402
-from test_classifier import catalogue                                # noqa: E402
-from utilities.classifier import HFTransformersClient                # noqa: E402
-
-AMBIGUOUS = {"table": "PL", "label": "Finance costs", "company": "Acme", "industry": "Mfg"}
-QUICK = {"table": "PL", "label": "Income tax expense", "company": "Acme"}
-
-
-# =========================================================================== 1. fixtures
-class FakeHF(HFTransformersClient):
-    """Real client logic (lock, load(), load_count); no weights, no torch."""
-
-    def __init__(self, reply=None, delay: float = 0.0, load_delay: float = 0.0, **kw):
-        super().__init__("fake-qwen", "none", **kw)
-        self.reply = reply or {"template_id": "PL_7", "confidence": 0.95, "reason": "interest"}
-        self.delay, self.load_delay = delay, load_delay
-        self.generations = 0
-        self._active = self.max_active = 0
-        self._count_lock = threading.Lock()
-
-    def _load_weights(self):
-        time.sleep(self.load_delay)
-        self._lm = object()
-
-    def _enforcer_data(self):
-        self._enf_data = self._enf_data or object()
-        return self._enf_data
-
-    def _generate(self, system, user, schema):      # called while the real lock is held
-        with self._count_lock:
-            self._active += 1
-            self.max_active = max(self.max_active, self._active)
-            self.generations += 1
-        time.sleep(self.delay)
-        with self._count_lock:
-            self._active -= 1
-        return json.dumps(self.reply)
-
-
-@pytest.fixture(scope="module")
-def templates_db(tmp_path_factory):
-    db = tmp_path_factory.mktemp("db") / "templates.db"
-    con = sqlite3.connect(db)
-    con.execute("CREATE TABLE template (template_id TEXT PRIMARY KEY, statement_type TEXT, "
-                "name TEXT, description TEXT)")
-    for t in ("PL", "BS"):
-        con.executemany("INSERT INTO template VALUES (?,?,?,?)",
-                        [(x.template_id, x.statement_type, x.name, x.description) for x in catalogue(t)])
-    con.commit(); con.close()
-    return db
-
-
-def make_client(templates_db, llm=None, **settings):
-    llm = llm or FakeHF()
-    s = Settings(templates_db=templates_db, backend="hf", warmup=True, **settings)
-    return TestClient(create_app(s, llm=llm)), llm
-
+from fsx.service.api import Settings, create_app
+from api_helpers import AMBIGUOUS, QUICK, FakeHF, _distinct, make_client
+from fsx.classifier import HFTransformersClient
 
 # =========================================================================== 2. load once
 def test_model_is_loaded_once_at_startup_not_per_request(templates_db):
@@ -244,10 +187,6 @@ def test_info(templates_db):
 
 
 # =========================================================================== 5. concurrency
-def _distinct(i):
-    return AMBIGUOUS | {"label": f"Unclear line number {i}"}
-
-
 def test_concurrent_requests_never_run_the_model_in_parallel(templates_db):
     llm = FakeHF(delay=0.1)
     with make_client(templates_db, llm)[0] as c:
@@ -388,8 +327,8 @@ def test_defaults_are_queue_limit_32(templates_db):
 
 
 # =========================================================================== 6. server backend
-import httpx                                                        # noqa: E402
-from utilities.classifier import OpenAICompatClient                 # noqa: E402
+import httpx
+from fsx.classifier import OpenAICompatClient
 
 
 class FakeLlamaServer:
@@ -476,7 +415,7 @@ def test_server_down_gives_flagged_catch_all_not_an_error(templates_db):
 
 
 def test_server_backend_requires_a_url():
-    from services.classifier_api import build_llm
+    from fsx.service.api import build_llm
     with pytest.raises(RuntimeError):
         build_llm(Settings(backend="server", llm_url=None))
 
