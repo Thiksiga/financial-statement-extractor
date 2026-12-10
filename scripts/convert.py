@@ -6,7 +6,7 @@ Two tools only:
   * PaddleOCR  - PP-StructureV3, run ONLY on regions Docling found to be images:
                  pictures (tables or charts pasted as images), tables with no text
                  layer, and pages that are entirely scanned. It runs in a separate
-                 process (utilities/paddle_worker.py), so a PaddleOCR crash or hang loses
+                 process (src/fsx/pdf/paddle_worker.py), so a PaddleOCR crash or hang loses
                  one image, not the whole document; failures are recorded in the JSON.
 
 Usage:
@@ -33,10 +33,8 @@ from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling_core.types.doc import (BoundingBox, DocItemLabel, DoclingDocument, PictureItem,
                                     TableItem, TextItem)
 
-# Make the repo root importable so `utilities` resolves when run as `python scripts/convert.py`.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from utilities.paddle_worker import PaddleRunner  # noqa: E402
-from utilities.structure import annotate_structure, page_share  # noqa: E402
+from fsx.pdf.paddle_worker import PaddleRunner
+from fsx.pdf.structure import annotate_structure, page_share
 
 log = logging.getLogger("stage2")
 SCHEMA_VERSION = "stage2/1.0"

@@ -24,12 +24,8 @@ import threading
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:                    # lets the child import `utilities.*`
-    sys.path.insert(0, str(ROOT))
-
-from utilities.html_table import html_to_grid          # noqa: E402
-from utilities.structure import crop_box_to_page       # noqa: E402
+from fsx.pdf.html_table import html_to_grid        
+from fsx.pdf.structure import crop_box_to_page     
 
 log = logging.getLogger("stage2.paddle")
 SENTINEL = "@@DONE@@"
@@ -128,7 +124,7 @@ class PaddleRunner:
                "OPENBLAS_NUM_THREADS": n, "OMP_NUM_THREADS": n, "MKL_NUM_THREADS": n}
         self._lines = queue.Queue()
         self._proc = subprocess.Popen(
-            self._worker_cmd or [sys.executable, str(Path(__file__).resolve()), "--config", json.dumps(self.cfg)],
+            self._worker_cmd or [sys.executable, "-m", "fsx.pdf.paddle_worker", "--config", json.dumps(self.cfg)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8",
             bufsize=1, env=env)
         threading.Thread(target=self._pump, args=(self._proc, self._lines), daemon=True).start()

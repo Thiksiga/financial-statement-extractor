@@ -5,3 +5,12 @@ __pycache__/
 out/
 venv/
 .venv/
+
+# MLflow tracking data (local)
+mlflow.db
+mlruns/
+
+# Generated databases: build with scripts/build_templates_db.py and scripts/build_ausnet_db.py
+db/
+
+*.egg-info/

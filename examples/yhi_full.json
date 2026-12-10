@@ -1,0 +1,589 @@
+{
+ "entity": "YHI (Australia) Pty Limited (reconstructed from design section 14)",
+ "statement_name": "Statement of Profit or Loss and Other Comprehensive Income",
+ "period_end": "31 December 2024",
+ "years": [
+  2024,
+  2023
+ ],
+ "currency": "AUD",
+ "rounding": "No rounding",
+ "scale": 1,
+ "company": "YHI (Australia) Pty Limited",
+ "industry": "Wholesale trade",
+ "statement_lines": [
+  {
+   "label": "Revenue",
+   "notes_raw": "3",
+   "values": {
+    "2024": 38403987,
+    "2023": 35363211
+   },
+   "raw": {
+    "2024": "38,403,987",
+    "2023": "35,363,211"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "label": "Other income",
+   "notes_raw": "4",
+   "values": {
+    "2024": 383018,
+    "2023": 314453
+   },
+   "raw": {
+    "2024": "383,018",
+    "2023": "314,453"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "label": "Changes in inventories of finished goods and work in progress",
+   "notes_raw": "-",
+   "values": {
+    "2024": 43273,
+    "2023": 2064453
+   },
+   "raw": {
+    "2024": "43,273",
+    "2023": "2,064,453"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Raw materials and consumables used",
+   "notes_raw": "-",
+   "values": {
+    "2024": -26232209,
+    "2023": -26019221
+   },
+   "raw": {
+    "2024": "(26,232,209)",
+    "2023": "(26,019,221)"
+   },
+   "bold": false,
+   "reference_template": "PL_4"
+  },
+  {
+   "label": "Employee benefits expense",
+   "notes_raw": "-",
+   "values": {
+    "2024": -5160436,
+    "2023": -5188431
+   },
+   "raw": {
+    "2024": "(5,160,436)",
+    "2023": "(5,188,431)"
+   },
+   "bold": false,
+   "reference_template": "PL_3"
+  },
+  {
+   "label": "Depreciation and amortisation expense",
+   "notes_raw": "-",
+   "values": {
+    "2024": -2031652,
+    "2023": -2073113
+   },
+   "raw": {
+    "2024": "(2,031,652)",
+    "2023": "(2,073,113)"
+   },
+   "bold": false,
+   "reference_template": "PL_5"
+  },
+  {
+   "label": "Selling and distribution expenses",
+   "notes_raw": "-",
+   "values": {
+    "2024": -2930489,
+    "2023": -2531224
+   },
+   "raw": {
+    "2024": "(2,930,489)",
+    "2023": "(2,531,224)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Finance costs",
+   "notes_raw": "6",
+   "values": {
+    "2024": -316945,
+    "2023": -532632
+   },
+   "raw": {
+    "2024": "(316,945)",
+    "2023": "(532,632)"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "label": "Auditors' Remuneration",
+   "notes_raw": "5",
+   "values": {
+    "2024": -48470,
+    "2023": -47812
+   },
+   "raw": {
+    "2024": "(48,470)",
+    "2023": "(47,812)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Bad and doubtful debt expenses",
+   "notes_raw": "-",
+   "values": {
+    "2024": 13276,
+    "2023": -59493
+   },
+   "raw": {
+    "2024": "13,276",
+    "2023": "(59,493)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Other expenses",
+   "notes_raw": "-",
+   "values": {
+    "2024": -2801154,
+    "2023": -2330542
+   },
+   "raw": {
+    "2024": "(2,801,154)",
+    "2023": "(2,330,542)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Loss before income tax",
+   "notes_raw": null,
+   "values": {
+    "2024": -677801,
+    "2023": -1040351
+   },
+   "raw": {
+    "2024": "(677,801)",
+    "2023": "(1,040,351)"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "label": "Income tax expense",
+   "notes_raw": "7",
+   "values": {
+    "2024": 0,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "-",
+    "2023": "-"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "label": "Loss for the year",
+   "notes_raw": null,
+   "values": {
+    "2024": -677801,
+    "2023": -1040351
+   },
+   "raw": {
+    "2024": "(677,801)",
+    "2023": "(1,040,351)"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "label": "Other comprehensive income",
+   "notes_raw": null,
+   "values": {
+    "2024": null,
+    "2023": null
+   },
+   "raw": {},
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "label": "Revaluation of property, plant and equipment",
+   "notes_raw": "-",
+   "values": {
+    "2024": 150000,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "150,000",
+    "2023": "-"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "label": "Total comprehensive loss for the year",
+   "notes_raw": null,
+   "values": {
+    "2024": -527801,
+    "2023": -1040351
+   },
+   "raw": {
+    "2024": "(527,801)",
+    "2023": "(1,040,351)"
+   },
+   "bold": true,
+   "reference_template": null
+  }
+ ],
+ "note_lines": [
+  {
+   "note_no": "3",
+   "note_title": "Revenue",
+   "section": "Revenue at a point in time",
+   "label": "Sale of Goods",
+   "values": {
+    "2024": 37418302,
+    "2023": 34152967
+   },
+   "raw": {
+    "2024": "37,418,302",
+    "2023": "34,152,967"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "3",
+   "note_title": "Revenue",
+   "section": "Revenue over time",
+   "label": "Service income",
+   "values": {
+    "2024": 985685,
+    "2023": 1210244
+   },
+   "raw": {
+    "2024": "985,685",
+    "2023": "1,210,244"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "3",
+   "note_title": "Revenue",
+   "section": null,
+   "label": "Total Revenue",
+   "values": {
+    "2024": 38403987,
+    "2023": 35363211
+   },
+   "raw": {
+    "2024": "38,403,987",
+    "2023": "35,363,211"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "4",
+   "note_title": "Other Income",
+   "section": null,
+   "label": "Gain on sale of non-current assets",
+   "values": {
+    "2024": 20800,
+    "2023": 74908
+   },
+   "raw": {
+    "2024": "20,800",
+    "2023": "74,908"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "4",
+   "note_title": "Other Income",
+   "section": null,
+   "label": "Miscellaneous income",
+   "values": {
+    "2024": 362218,
+    "2023": 239545
+   },
+   "raw": {
+    "2024": "362,218",
+    "2023": "239,545"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "4",
+   "note_title": "Other Income",
+   "section": null,
+   "label": "Total Other Income",
+   "values": {
+    "2024": 383018,
+    "2023": 314453
+   },
+   "raw": {
+    "2024": "383,018",
+    "2023": "314,453"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": "Employee benefits",
+   "label": "Defined contribution superannuation expense",
+   "values": {
+    "2024": 489732,
+    "2023": 439814
+   },
+   "raw": {
+    "2024": "489,732",
+    "2023": "439,814"
+   },
+   "bold": false,
+   "reference_template": "PL_3"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": "Auditor's remuneration",
+   "label": "Auditing Services",
+   "values": {
+    "2024": 43470,
+    "2023": 42812
+   },
+   "raw": {
+    "2024": "43,470",
+    "2023": "42,812"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": "Auditor's remuneration",
+   "label": "Taxation Services",
+   "values": {
+    "2024": 5000,
+    "2023": 5000
+   },
+   "raw": {
+    "2024": "5,000",
+    "2023": "5,000"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": "Auditor's remuneration",
+   "label": "Other services",
+   "values": {
+    "2024": 0,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "-",
+    "2023": "-"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": null,
+   "label": "Total Auditor's Remuneration",
+   "values": {
+    "2024": 48470,
+    "2023": 47812
+   },
+   "raw": {
+    "2024": "48,470",
+    "2023": "47,812"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "6",
+   "note_title": "Finance costs",
+   "section": null,
+   "label": "Interest expense",
+   "values": {
+    "2024": 391898,
+    "2023": 626697
+   },
+   "raw": {
+    "2024": "391,898",
+    "2023": "626,697"
+   },
+   "bold": false,
+   "reference_template": "PL_7"
+  },
+  {
+   "note_no": "6",
+   "note_title": "Finance costs",
+   "section": null,
+   "label": "Interest income on lease receivable",
+   "values": {
+    "2024": -75613,
+    "2023": -94065
+   },
+   "raw": {
+    "2024": "(75,613)",
+    "2023": "(94,065)"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "6",
+   "note_title": "Finance costs",
+   "section": null,
+   "label": "Interest income",
+   "values": {
+    "2024": 660,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "660",
+    "2023": "-"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "6",
+   "note_title": "Finance costs",
+   "section": null,
+   "label": "Total Finance costs",
+   "values": {
+    "2024": 316945,
+    "2023": 532632
+   },
+   "raw": {
+    "2024": "316,945",
+    "2023": "532,632"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "7",
+   "note_title": "Income tax expense",
+   "section": "(a) Income tax expense",
+   "label": "Current tax",
+   "values": {
+    "2024": 0,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "-",
+    "2023": "-"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "7",
+   "note_title": "Income tax expense",
+   "section": "(a) Income tax expense",
+   "label": "Deferred tax",
+   "values": {
+    "2024": 0,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "-",
+    "2023": "-"
+   },
+   "bold": false,
+   "reference_template": "PL_8"
+  },
+  {
+   "note_no": "7",
+   "note_title": "Income tax expense",
+   "section": "(a) Income tax expense",
+   "label": "Total income tax expense",
+   "values": {
+    "2024": 0,
+    "2023": 0
+   },
+   "raw": {
+    "2024": "-",
+    "2023": "-"
+   },
+   "bold": true,
+   "reference_template": null
+  },
+  {
+   "note_no": "7",
+   "note_title": "Income tax expense",
+   "section": "(b) Reconciliation of income tax expense to prima facie tax",
+   "label": "Loss before income tax",
+   "values": {
+    "2024": -677801,
+    "2023": -1040351
+   },
+   "raw": {
+    "2024": "(677,801)",
+    "2023": "(1,040,351)"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "7",
+   "note_title": "Income tax expense",
+   "section": "(b) Reconciliation of income tax expense to prima facie tax",
+   "label": "Prima facie tax benefit at 30%",
+   "values": {
+    "2024": -203340,
+    "2023": -312105
+   },
+   "raw": {
+    "2024": "(203,340)",
+    "2023": "(312,105)"
+   },
+   "bold": false,
+   "reference_template": null
+  },
+  {
+   "note_no": "7",
+   "note_title": "Income tax expense",
+   "section": "(b) Reconciliation of income tax expense to prima facie tax",
+   "label": "Tax losses not recognised",
+   "values": {
+    "2024": 203340,
+    "2023": 312105
+   },
+   "raw": {
+    "2024": "203,340",
+    "2023": "312,105"
+   },
+   "bold": false,
+   "reference_template": null
+  }
+ ]
+}
