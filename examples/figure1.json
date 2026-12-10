@@ -1,0 +1,228 @@
+{
+ "entity": "YHI (Australia) Pty Limited",
+ "statement_name": "Statement of Profit or Loss and Other Comprehensive Income",
+ "period_end": "31 December 2024",
+ "years": [
+  2024,
+  2023
+ ],
+ "currency": "AUD",
+ "rounding": "No rounding",
+ "scale": 1,
+ "company": "YHI (Australia) Pty Limited",
+ "industry": "Wholesale trade",
+ "statement_lines": [
+  {
+   "label": "Revenue",
+   "notes_raw": "3",
+   "values": {
+    "2024": 38403987,
+    "2023": 35363211
+   },
+   "raw": {
+    "2024": "38,403,987",
+    "2023": "35,363,211"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "label": "Other income",
+   "notes_raw": "4",
+   "values": {
+    "2024": 383018,
+    "2023": 314453
+   },
+   "raw": {
+    "2024": "383,018",
+    "2023": "314,453"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "label": "Changes in inventories of finished goods and work in progress",
+   "notes_raw": "-",
+   "values": {
+    "2024": 43273,
+    "2023": 2064453
+   },
+   "raw": {
+    "2024": "43,273",
+    "2023": "2,064,453"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Raw materials and consumables used",
+   "notes_raw": "-",
+   "values": {
+    "2024": -26232209,
+    "2023": -26019221
+   },
+   "raw": {
+    "2024": "(26,232,209)",
+    "2023": "(26,019,221)"
+   },
+   "bold": false,
+   "reference_template": "PL_4"
+  },
+  {
+   "label": "Selling and distribution expenses",
+   "notes_raw": "-",
+   "values": {
+    "2024": -2930489,
+    "2023": -2531224
+   },
+   "raw": {
+    "2024": "(2,930,489)",
+    "2023": "(2,531,224)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Auditors' Remuneration",
+   "notes_raw": "5",
+   "values": {
+    "2024": -48470,
+    "2023": -47812
+   },
+   "raw": {
+    "2024": "(48,470)",
+    "2023": "(47,812)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "label": "Bad and doubtful debt expenses",
+   "notes_raw": "-",
+   "values": {
+    "2024": 13276,
+    "2023": -59493
+   },
+   "raw": {
+    "2024": "13,276",
+    "2023": "(59,493)"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  }
+ ],
+ "note_lines": [
+  {
+   "note_no": "3",
+   "note_title": "Revenue",
+   "section": null,
+   "label": "Sale of Goods",
+   "values": {
+    "2024": 37418302,
+    "2023": 34152967
+   },
+   "raw": {
+    "2024": "37,418,302",
+    "2023": "34,152,967"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "3",
+   "note_title": "Revenue",
+   "section": null,
+   "label": "Service income",
+   "values": {
+    "2024": 985685,
+    "2023": 1210244
+   },
+   "raw": {
+    "2024": "985,685",
+    "2023": "1,210,244"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "4",
+   "note_title": "Other Income",
+   "section": null,
+   "label": "Gain on sale of non-current assets",
+   "values": {
+    "2024": 20800,
+    "2023": 74908
+   },
+   "raw": {
+    "2024": "20,800",
+    "2023": "74,908"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "4",
+   "note_title": "Other Income",
+   "section": null,
+   "label": "Miscellaneous income",
+   "values": {
+    "2024": 362218,
+    "2023": 239545
+   },
+   "raw": {
+    "2024": "362,218",
+    "2023": "239,545"
+   },
+   "bold": false,
+   "reference_template": "PL_1"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": null,
+   "label": "Defined contribution superannuation expense",
+   "values": {
+    "2024": 489732,
+    "2023": 439814
+   },
+   "raw": {
+    "2024": "489,732",
+    "2023": "439,814"
+   },
+   "bold": false,
+   "reference_template": "PL_3"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": null,
+   "label": "Auditing Services",
+   "values": {
+    "2024": 43470,
+    "2023": 42812
+   },
+   "raw": {
+    "2024": "43,470",
+    "2023": "42,812"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  },
+  {
+   "note_no": "5",
+   "note_title": "Expenses",
+   "section": null,
+   "label": "Taxation Services",
+   "values": {
+    "2024": 5000,
+    "2023": 5000
+   },
+   "raw": {
+    "2024": "5,000",
+    "2023": "5,000"
+   },
+   "bold": false,
+   "reference_template": "PL_6"
+  }
+ ]
+}
